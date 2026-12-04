@@ -91,6 +91,15 @@ Rule unchanged: no number is reported unless a run produced it.
   hypothesis files cover exactly the dev/test IDs. Re-run with `--strict-feats` after Step 2 (feats.scp, labels).
 
 ### Decisions taken by the user on 2026-12-04 (after the brief)
+- **Decoding vocabulary is 21,000 words in round 2, not round 1's 21,052** (D4: the 52 LM words without any
+  pronunciation, all Latin script, are dropped from lexicon and LM; `DATA/lm/fa_clean/word_list_r2`). All round-2
+  graphs (S2 rerun BPE, P1, P0; LM and flat0) use it. **Headline subword-vs-phoneme comparison = S2 rerun vs P1/P0**
+  (same graphs); round-1 S1/S2 numbers and their Step-1 re-scoring (21,052 words) are secondary. Noted in REPORT.md.
+- **P1 init:** the new `pʰ` row is a copy of Whistle-small's `p` row (not random); `t͡ʃ`/`d͡ʒ` load Whistle's own rows;
+  recorded in the init JSON (`copied_units`) (`whistle.P1_ROW_COPIES`).
+- **GPU budget rule:** after the 200-step A100 benchmark, if the measured cost fits in the 738-unit balance with a
+  20% reserve, run the full priority list, then P0 L-G2P full and P1 L-vow full. Every GPU runtime is released when its
+  job ends; units spent per run go into results.csv.
 - **No-LM column (D9) for phoneme systems:** greedy -> PER only; plus a "nolm" WFST decode = LM weight 0, also for
   the S2 rerun. CAT's `cat/ctc/fst_decode.sh` passes `--acoustic-scale=acwt/lmwt`, so lmwt 0 divides by zero; the
   exact equivalent used is a G with cost 0 for every word (`DATA/lm/fa_flat0/flat0.arpa`, same 21,000 words + `<unk>`,

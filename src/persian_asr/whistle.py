@@ -108,8 +108,13 @@ def make_s2_init(src_ckpt: str | os.PathLike, out_ckpt: str | os.PathLike, vocab
     return report
 
 
+# Persian units absent from Whistle-small that are initialised from a related Whistle unit (user decision
+# 2026-12-04): aspirated pʰ (Prof. Ou's section 3: p -> pʰ) starts from Whistle's plain p row.
+P1_ROW_COPIES = {"pʰ": "p"}
+
+
 def make_p1_init(src_ckpt: str | os.PathLike, whistle_units: dict[str, int], new_units: dict[str, int],
-                 out_ckpt: str | os.PathLike, seed: int) -> dict:
+                 out_ckpt: str | os.PathLike, seed: int, row_copies: dict[str, str] | None = None) -> dict:
     """Write an `init_model` checkpoint for P1 (Whistle-small + Persian phoneme CTC with added units).
 
     Same semantics as CAT's own crosslingual phoneme fine-tuning tool
@@ -117,9 +122,10 @@ def make_p1_init(src_ckpt: str | os.PathLike, whistle_units: dict[str, int], new
     the new classifier has one row per Persian unit (`new_units`, CAT LexiconTokenizer._units: unit -> index);
     a unit that exists in Whistle-small's inventory (`whistle_units`, matched by exact unit string, lines 118-131)
     gets that Whistle row (weight + bias, lines 51-56); a unit that does not exist gets a NEW row from
-    torch.nn.Linear's default init (lines 49-64). Differences from the CAT tool, both deliberate:
+    torch.nn.Linear's default init (lines 49-64), unless `row_copies` (default P1_ROW_COPIES) names a Whistle unit
+    whose row it copies (pʰ <- p). Differences from the CAT tool, all deliberate:
     - CAT indexes the uncovered units with -1, i.e. first copies Whistle's LAST row, and only re-initialises them
-      when the new inventory is not larger than 75 (line 58); here they are always newly initialised;
+      when the new inventory is not larger than 75 (line 58); here they are newly initialised or copied by name;
     - the random rows come from a dedicated seeded generator (reproducible), like make_s2_init.
     All other (encoder) tensors are kept bit-identical. Returns (and writes next to the file) a JSON report.
     """
@@ -138,13 +144,19 @@ def make_p1_init(src_ckpt: str | os.PathLike, whistle_units: dict[str, int], new
         torch.random.set_rng_state(g_state)
     newW = fresh.weight.detach().clone()
     newb = fresh.bias.detach().clone()
-    loaded, added = {}, []
+    row_copies = P1_ROW_COPIES if row_copies is None else row_copies
+    loaded, copied, added = {}, {}, []
     for u, i in order:
         if u in whistle_units:
             j = whistle_units[u]
             newW[i] = W[j]
             newb[i] = b[j]
             loaded[u] = {"new_row": i, "whistle_row": j}
+        elif row_copies.get(u) in whistle_units:
+            j = whistle_units[row_copies[u]]
+            newW[i] = W[j]
+            newb[i] = b[j]
+            copied[u] = {"new_row": i, "copied_from_whistle_unit": row_copies[u], "whistle_row": j}
         else:
             added.append({"unit": u, "new_row": i, "codepoints": " ".join(f"U+{ord(c):04X}" for c in u)})
     new_sd = OrderedDict(sd)
@@ -156,8 +168,9 @@ def make_p1_init(src_ckpt: str | os.PathLike, whistle_units: dict[str, int], new
         "source": str(src_ckpt), "output": str(out_ckpt),
         "encoder_loaded_from_whistle": {"n_tensors": len(kept), "n_params": int(sum(sd[k].numel() for k in kept))},
         "classifier": {"whistle_shape": list(W.shape), "new_shape": list(newW.shape),
-                       "rows_loaded_from_whistle": len(loaded), "rows_added_random": len(added)},
-        "loaded_units": loaded, "added_units": added,
+                       "rows_loaded_from_whistle": len(loaded), "rows_copied_from_related_whistle_unit": len(copied),
+                       "rows_added_random": len(added)},
+        "loaded_units": loaded, "copied_units": copied, "added_units": added,
         "added_row_init": "torch.nn.Linear default (kaiming_uniform a=sqrt(5); bias U(-1/sqrt(512), 1/sqrt(512))), seed=%d" % seed,
         "reference": "CAT egs/cv-lang10/local/tools/unpack_mulingual_param.py (flatphone), see docstring",
         "optimizer_state": "not loaded (init_model only loads model weights)",
