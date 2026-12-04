@@ -15,3 +15,8 @@ def test_classify_categories():
     assert c["missing_e"] == 1 and c["other_sub"] == 0
     c = le.classify("x ɒ n e +e", "x ɒ n h")                 # ezafe marker
     assert c["ezafe"] == 1
+
+
+def test_merge_affricates_tie_bar():
+    assert le.merge_affricates(["t͡ʃ", "e"]) == ["tʃ", "e"]
+    assert le.merge_affricates(["d͡ʒ"]) == ["dʒ"]

@@ -48,8 +48,10 @@ T = Path("/root/persian_asr_local/tools")
 KAAMEL_CSV = Path("/content/lvow_src/kaameldict/KaamelDict.csv")
 BYT5_ID, BYT5_REV = "AminMadani/persian-byt5-g2p", "a43b2305f3c167df949c558a9ac969a3d8c64a55"
 # KaamelDict / persian-byt5-g2p symbols (KaamelDict card) -> our phone symbols (Prof. Ou's conventions:
-# pʰ for p, ɡ (U+0261), r, ɣ for both غ/ق; affricates kept as single phones tʃ, dʒ).
-KAAMEL_MAP = {"A": "ɒ", "a": "æ", "e": "e", "o": "o", "i": "i", "u": "u", "y": "j", "j": "dʒ", "C": "tʃ", "S": "ʃ",
+# pʰ for p, ɡ (U+0261), r, ɣ for both غ/ق). Affricates are single phones written with the IPA tie bar, t͡ʃ and d͡ʒ
+# (U+0361), the exact spelling of Whistle-small's units (results/round2/whistle_small_units.txt:42,50), so that
+# P1 inherits those rows: tʃ/t͡ʃ are the same IPA phone, only the notation differs.
+KAAMEL_MAP = {"A": "ɒ", "a": "æ", "e": "e", "o": "o", "i": "i", "u": "u", "y": "j", "j": "d͡ʒ", "C": "t͡ʃ", "S": "ʃ",
               "Z": "ʒ", "q": "ɣ", "?": "ʔ", "x": "x", "g": "ɡ", "p": "pʰ", "r": "r", "b": "b", "d": "d", "f": "f",
               "h": "h", "k": "k", "l": "l", "m": "m", "n": "n", "s": "s", "t": "t", "v": "v", "z": "z"}
 

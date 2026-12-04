@@ -8,7 +8,7 @@ Used for the step-0 50-word check and the step-5 hand-check sheet. Categories (p
 - ezafe               : reference ends in an ezafe vowel marked with a trailing "+e" token (hand-check sheet
                         convention) that the hypothesis lacks;
 - other_sub / other_del / other_ins : all remaining edit operations.
-Affricates may be written as one token (tʃ, dʒ) or two (t ʃ, d z); both sides are normalized to one token first.
+Affricates may be written as one token (tʃ, dʒ, t͡ʃ, d͡ʒ) or two (t ʃ, d z); both sides are normalized to one token first.
 """
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ _AFFRICATES = {("t", "ʃ"): "tʃ", ("d", "ʒ"): "dʒ", ("d", "z"): "dʒ"}
 def merge_affricates(ph: list[str]) -> list[str]:
     out: list[str] = []
     for p in ph:
+        p = p.replace("\u0361", "")  # t͡ʃ -> tʃ, d͡ʒ -> dʒ (tie bar is notation only)
         if out and (out[-1], p) in _AFFRICATES:
             out[-1] = _AFFRICATES[(out[-1], p)]
         else:
