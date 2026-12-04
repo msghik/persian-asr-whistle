@@ -78,6 +78,27 @@ Rule unchanged: no number is reported unless a run produced it.
     - The model behaves almost like a consonant-skeleton transliteration: ی -> j, final silent ه -> h (که -> k h),
       و -> o, ج -> `d z`, چ -> `t ʃ`.
 
+### Step 2 — audio and features (Colab CPU `cpu0`): in progress
+- CV 27.0 fa from MDC (dataset `cmu5xazgy00finq074vaqo1b3`, key from `~/.mdc.env`, never printed): 11,236,660,956 B
+  in 132 s, sha256 `f71fd362846433376b529d3f2ce4258a4075d9da8fe2b0f4b12465c12672a65d`; 12 GB extracted.
+  `/home/cc/persian_asr_data` -> `/root/persian_asr_data` symlink so round-1 `wav.scp` paths resolve unchanged:
+  train_full 78,005 / dev 10,755 / test 10,755 entries, 0 missing files (`scripts/colab/step2_download.sh`).
+- fbank80 extraction (`scripts/extract_feats.py --nj 8`): running.
+
+### D2 check (`scripts/round2/check_d2.py` -> `results/round2/check_d2.json`): PASSED (2026-12-04, before features)
+- train_1h 1,005 / train_10h 10,080 / train_full 78,005 / dev 10,755 / test 10,755 IDs = data card; unique;
+  1h in 10h in full; train/dev/test pairwise disjoint; LM text = train_full text (D1/D3); all 32 round-1 dev/test
+  hypothesis files cover exactly the dev/test IDs. Re-run with `--strict-feats` after Step 2 (feats.scp, labels).
+
+### Decisions taken by the user on 2026-12-04 (after the brief)
+- **No-LM column (D9) for phoneme systems:** greedy -> PER only; plus a "nolm" WFST decode = LM weight 0, also for
+  the S2 rerun. CAT's `cat/ctc/fst_decode.sh` passes `--acoustic-scale=acwt/lmwt`, so lmwt 0 divides by zero; the
+  exact equivalent used is a G with cost 0 for every word (`DATA/lm/fa_flat0/flat0.arpa`, same 21,000 words + `<unk>`,
+  log10 p = 0), decoded at lmwt 1 (`scripts/round2/step3_graphs.py`, `decode_r2.py`).
+- **Checkpoint sync:** `rclone sync` limited to `gdrive:persian_asr/exp/<new round-2 run>/check/` (mirrors pruning:
+  best-3 + latest), every 15 min, files younger than 60 s skipped; everything else `rclone copy` (`scripts/colab/gpu_job.sh`).
+- MDC key supplied (stored in `~/.mdc.env`, 600).
+
 ### Step 3 (in progress) — decisions and tools
 - **Kaldi** minimal build on Colab CPU (`scripts/colab/build_kaldi_colab.sh` -> round-1 `build_kaldi_min.sh`):
   - Built OK in 1,233 s on 8 vCPU; cached on Drive (`cache/ubuntu24.04/kaldi_min.tar.gz`, 109 MB + `cat_latgen.tar.gz`).
