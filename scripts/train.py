@@ -45,6 +45,9 @@ def main() -> None:
     ap.add_argument("--size", choices=["10m", "1h", "10h", "full"], required=True)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--sanity", action="store_true", help="overfit 50 train utts (train = dev), 400-step cap")
+    ap.add_argument("--bench-steps", type=int, default=0,
+                    help="GPU benchmark: run id bench_<...>, checkpoint every N/2 steps, stop at N steps; the time "
+                         "between the two checkpoints (exp/ckpt_times.json) gives steps/hour without start-up time")
     a = ap.parse_args()
 
     train_set = f"train_{a.size}"
@@ -74,6 +77,8 @@ def main() -> None:
                   else f"{a.lang}_{a.system}_{a.size}_bpe{catrun.BPE_SIZE}{'_id' if a.system == 'S2r' else ''}_s{a.seed}")
         cap = catrun.STEP_CAP[a.size]
         check_freq = catrun.steps_per_epoch(catrun.n_lines(catrun.DATA / "prep" / a.lang / train_set / "text"))
+        if a.bench_steps:
+            run_id, cap, check_freq = "bench_" + run_id, a.bench_steps, a.bench_steps // 2
     catrun.ensure_workspace()
 
     init = None
@@ -105,6 +110,19 @@ def main() -> None:
     seg = catrun.run_cat(exp, (2, 3), exp / "train.log", cap)
     info["segments"].append(seg | {"started": time.strftime("%F %T", time.localtime(t0))})
     cl = catrun.read_checklist(exp)
+    if a.bench_steps:
+        tf = exp / "ckpt_times.json"
+        t = {int(k): v for k, v in json.loads(tf.read_text()).items()} if tf.exists() else {}
+        st = sorted(t)
+        bench = {"run_id": run_id, "gpu": info["env"]["gpu"], "effective_batch": catrun.EFFECTIVE_BATCH,
+                 "micro_batch": micro, "checkpoints": st, "segment_wall_s": seg["wall_s"], "returncode": seg["returncode"]}
+        if len(st) >= 2:
+            # the watcher polls every 20 s, so each timestamp is late by 0-20 s
+            bench["s_per_step"] = round((t[st[-1]] - t[st[0]]) / (st[-1] - st[0]), 3)
+            bench["steps_per_hour"] = round(3600 / bench["s_per_step"])
+        (exp / "bench.json").write_text(json.dumps(bench, indent=1))
+        print("BENCH", json.dumps(bench))
+        sys.exit(0 if len(st) >= 2 else 1)
     finished = seg["returncode"] == 0 or seg["capped"]
     if finished and cl:
         catrun.average_best(exp)

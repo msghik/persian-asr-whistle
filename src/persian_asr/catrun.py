@@ -186,6 +186,7 @@ class Watcher(threading.Thread):
         super().__init__(daemon=True)
         self.exp, self.proc, self.cap, self.keep = exp, proc, step_cap, keep_best
         self.capped = False
+        self.seen: dict[int, float] = {}  # step -> wall time when its checkpoint first appeared (for timing)
 
     def prune(self) -> list[dict]:
         cl = read_checklist(self.exp)
@@ -202,6 +203,14 @@ class Watcher(threading.Thread):
         while self.proc.poll() is None:
             time.sleep(20)
             cl = self.prune()
+            new = [c["step"] for c in cl if c["step"] not in self.seen]
+            if new:
+                now = time.time()
+                self.seen.update({st: now for st in new})
+                tf = self.exp / "ckpt_times.json"
+                old = json.loads(tf.read_text()) if tf.exists() else {}
+                old.update({str(st): round(now, 1) for st in new})
+                tf.write_text(json.dumps(old, indent=0))
             if cl and cl[-1]["step"] >= self.cap and not self.capped:
                 self.capped = True
                 (self.exp / "STEP_CAP_REACHED").write_text(f"step {cl[-1]['step']} >= cap {self.cap}\n")
