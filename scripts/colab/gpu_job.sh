@@ -2,7 +2,7 @@
 # One GPU job on a Colab GPU runtime: restore -> train (resumes) -> log-probs -> sync -> DONE marker.
 #   bash scripts/colab/gpu_job.sh RUN_ID -- <train.py args>
 #   e.g. bash scripts/colab/gpu_job.sh fa_P1-lg2p_10h_s0 -- --system P1 --lexicon lg2p --lang fa --size 10h
-# Needs vm_setup.sh to have run (deps + CAT). The VPS driver watches /content/logs/<RUN_ID>.status and stops the
+# Runs vm_setup.sh itself (deps + CAT; TESTS=1 -> pytest on the GPU first). The VPS driver watches /content/logs/<RUN_ID>.status and stops the
 # runtime as soon as it reads DONE or FAILED (a GPU runtime is never left idle).
 #
 # Drive layout / sync (user decision 2026-12-04):
@@ -27,6 +27,12 @@ sync_run() {
 }
 
 t0=$(date +%s)
+bash "$REPO/scripts/colab/vm_setup.sh" none > /content/logs/setup.log 2>&1 || { echo "FAILED vm_setup (see /content/logs/setup.log)" > "$ST"; tail -20 /content/logs/setup.log; exit 4; }
+tail -2 /content/logs/setup.log
+if [ "${TESTS:-0}" = 1 ]; then
+  (cd "$REPO" && python3 -m pytest -q tests 2>&1 | tail -5) | tee /content/logs/pytest_gpu.log
+  grep -q ' failed\|error' /content/logs/pytest_gpu.log && { echo "FAILED tests" > "$ST"; exit 5; }
+fi
 # resume state + data needed for training (features: prep/fa/feats shards; scps point to $DATA)
 rclone copy "$REMOTE/exp/$RUN" "$DATA/exp/$RUN" --exclude "**/lat/**" --transfers 8 -q
 for s in prep/fa lexicon tok init pretrained/whistle-small; do

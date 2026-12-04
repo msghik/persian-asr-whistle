@@ -1,0 +1,2 @@
+run_id,gpu,session,start,end,runtime_h,balance_before,balance_after,usage_rate_seen,units_gpu,status
+bench_fa_P1-lg2p_10h_s0,L4,g12041342,2026-12-04T14:00:20,2026-12-04T14:02:03,0.029,737.49,737.49,,-0.01,FAILED vm_setup

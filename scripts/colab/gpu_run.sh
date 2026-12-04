@@ -3,7 +3,7 @@
 # job ends (DONE or FAILED, or the VM stops answering), and log the compute units spent.
 #   bash scripts/colab/gpu_run.sh GPU RUN_ID -- <train.py args>
 #   e.g. bash scripts/colab/gpu_run.sh A100 fa_P1-lg2p_10h_s0 -- --system P1 --lexicon lg2p --lang fa --size 10h
-# Env: TESTS=1 also runs pytest (incl. the CUDA-only test_cat_ctc_patch) on the GPU before the job.
+# Env: TESTS=1 also runs pytest (incl. the CUDA-only test_cat_ctc_patch) on the GPU before the job (in gpu_job.sh).
 # Units: `colab usage` balance just before `colab new` and just after `colab stop`. The delta includes any other
 # runtime alive at the same time (the CPU VM, 0.26 units/h, measured), so the log also records the usage rate seen
 # while the job ran; units_gpu = delta - CPU_RATE * hours when the CPU VM was alive (CPU_ALIVE=1, default).
@@ -47,11 +47,8 @@ stop_vm() {
 }
 trap stop_vm EXIT INT TERM
 $CX push "$S" >/dev/null && $CX secrets "$S" >/dev/null || { STATUS="FAILED setup"; exit 1; }
-$CX run "$S" 'bash /content/persian-asr-whistle/scripts/colab/vm_setup.sh none > /content/logs/setup.log 2>&1; tail -2 /content/logs/setup.log' 1800 || { STATUS="FAILED vm_setup"; exit 1; }
-if [ "${TESTS:-0}" = 1 ]; then
-  $CX run "$S" 'cd /content/persian-asr-whistle && python3 -m pytest -q tests 2>&1 | tail -3' 900 || { STATUS="FAILED tests"; exit 1; }
-fi
-$CX bg "$S" "$RUN" "bash /content/persian-asr-whistle/scripts/colab/gpu_job.sh $RUN -- $*" || { STATUS="FAILED launch"; exit 1; }
+# setup + tests run inside the detached job (a long synchronous `colab exec` lost its connection, 2026-12-04)
+$CX bg "$S" "$RUN" "TESTS=${TESTS:-0} bash /content/persian-asr-whistle/scripts/colab/gpu_job.sh $RUN -- $*" || { STATUS="FAILED launch"; exit 1; }
 RATE_SEEN=$(rate)
 fails=0
 while sleep 120; do
