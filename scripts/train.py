@@ -94,6 +94,9 @@ def main() -> None:
             mul = tknz.load(str(catrun.WHISTLE_SMALL.parent / "tokenizer_mul10.tknz"))
             whistle.make_p1_init(catrun.WHISTLE_SMALL, mul._units, tknz.load(str(tok))._units, init, seed=a.seed)
     exp = catrun.DATA / "exp" / run_id
+    exp.mkdir(parents=True, exist_ok=True)
+    if init is not None and Path(str(init) + ".json").exists():  # what was loaded/copied/added (synced with the run)
+        (exp / "init_report.json").write_text(Path(str(init) + ".json").read_text(encoding="utf-8"), encoding="utf-8")
     if not (exp / "hyper-p.json").exists():
         catrun.write_exp(run_id, a.lang, a.system, train_set, dev_set, tok, a.seed, check_freq, init, scheduler, micro)
     info_f = exp / "run_info.json"
