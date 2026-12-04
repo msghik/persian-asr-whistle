@@ -1,0 +1,370 @@
+{
+ "date": "2026-12-04 12:28:58",
+ "vocab": {
+  "lm_word_list": 21052,
+  "dropped_in_lm_vocab": 52,
+  "word_list_r2": 21000
+ },
+ "lm_tokenizer": {
+  "vocab_size": 21054,
+  "unk_index": 1,
+  "specials": {
+   "<s>": 0,
+   "<unk>": 1
+  }
+ },
+ "arpa": {
+  "ngrams": {
+   "1": 21055,
+   "2": 110371,
+   "3": 150597,
+   "4": 138542
+  },
+  "ngrams_with_dropped_words": {
+   "1": 52,
+   "2": 91,
+   "3": 111,
+   "4": 122
+  }
+ },
+ "tokenizers": {
+  "lex_lg2p": {
+   "file": "/root/persian_asr_data/tok/fa_lex_lg2p.tknz",
+   "type": "LexiconTokenizer",
+   "vocab_size": 25,
+   "units": [
+    "<s>",
+    "<unk>",
+    "b",
+    "d",
+    "e",
+    "f",
+    "h",
+    "j",
+    "k",
+    "l",
+    "m",
+    "n",
+    "o",
+    "pʰ",
+    "r",
+    "s",
+    "t",
+    "x",
+    "z",
+    "ɒ",
+    "ɡ",
+    "ɣ",
+    "ʃ",
+    "ʒ",
+    "ʔ"
+   ],
+   "excluded_from_tokenizer_lexicon": {
+    "آووکادو": {
+     "pron": "ʔ a u k ɒ d o",
+     "phones_outside_lm_inventory": [
+      "a",
+      "u"
+     ]
+    },
+    "بغلیمون": {
+     "pron": "b æ ɣ æ l i m u n",
+     "phones_outside_lm_inventory": [
+      "i",
+      "u",
+      "æ"
+     ]
+    }
+   }
+  },
+  "lex_lvow": {
+   "file": "/root/persian_asr_data/tok/fa_lex_lvow.tknz",
+   "type": "LexiconTokenizer",
+   "vocab_size": 31,
+   "units": [
+    "<s>",
+    "<unk>",
+    "b",
+    "d",
+    "d͡ʒ",
+    "e",
+    "f",
+    "h",
+    "i",
+    "j",
+    "k",
+    "l",
+    "m",
+    "n",
+    "o",
+    "pʰ",
+    "r",
+    "s",
+    "t",
+    "t͡ʃ",
+    "u",
+    "v",
+    "x",
+    "z",
+    "æ",
+    "ɒ",
+    "ɡ",
+    "ɣ",
+    "ʃ",
+    "ʒ",
+    "ʔ"
+   ],
+   "excluded_from_tokenizer_lexicon": {}
+  },
+  "bpe_1h": {
+   "file": "/root/persian_asr_data/tok/fa_1h_bpe500_id.tknz",
+   "type": "SentencePieceTokenizer",
+   "vocab_size": 500
+  },
+  "bpe_10h": {
+   "file": "/root/persian_asr_data/tok/fa_10h_bpe500_id.tknz",
+   "type": "SentencePieceTokenizer",
+   "vocab_size": 500
+  }
+ },
+ "flat0_arpa": {
+  "file": "/root/persian_asr_data/lm/fa_flat0/flat0.arpa",
+  "unigrams": 21003
+ },
+ "graphs": {
+  "lex_lg2p__fa_clean": {
+   "tokenizer": "/root/persian_asr_data/tok/fa_lex_lg2p.tknz",
+   "graph": "/root/persian_asr_data/graph/r2/fa_lex_lg2p__fa_clean/TLG.fst",
+   "build_s": 34,
+   "lexiconp_entries": 21001,
+   "lexiconp_first_line": "<unk> 1.0 <unk>",
+   "words_txt": 21005,
+   "units_txt": 25,
+   "TLG_bytes": 105653094,
+   "TLG": {
+    "# of states": 1817063,
+    "# of arcs": 5240517
+   },
+   "arpa2fst_warnings": [
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR",
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3136 [-4.9215913\t9\t-0.089985326] skipped: word '9' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3137 [-4.9215913\t22\t-0.089985326] skipped: word '22' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3138 [-4.9215913\t50\t-0.089985326] skipped: word '50' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3142 [-4.9215913\t18\t-0.089985326] skipped: word '18' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3143 [-4.9215913\t33\t-0.089985326] skipped: word '33' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:259) Of 376 parse warnings, 5 were reported. Run program with --max-arpa-warnings=-1 to see all warnings"
+   ]
+  },
+  "lex_lg2p__flat0": {
+   "tokenizer": "/root/persian_asr_data/tok/fa_lex_lg2p.tknz",
+   "graph": "/root/persian_asr_data/graph/r2/fa_lex_lg2p__flat0/TLG.fst",
+   "build_s": 15,
+   "lexiconp_entries": 21001,
+   "lexiconp_first_line": "<unk> 1.0 <unk>",
+   "words_txt": 21005,
+   "units_txt": 25,
+   "TLG_bytes": 2289410,
+   "TLG": {
+    "# of states": 30708,
+    "# of arcs": 120053
+   },
+   "arpa2fst_warnings": [
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR",
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR"
+   ]
+  },
+  "lex_lvow__fa_clean": {
+   "tokenizer": "/root/persian_asr_data/tok/fa_lex_lvow.tknz",
+   "graph": "/root/persian_asr_data/graph/r2/fa_lex_lvow__fa_clean/TLG.fst",
+   "build_s": 36,
+   "lexiconp_entries": 21001,
+   "lexiconp_first_line": "<unk> 1.0 <unk>",
+   "words_txt": 21005,
+   "units_txt": 31,
+   "TLG_bytes": 123859030,
+   "TLG": {
+    "# of states": 2169679,
+    "# of arcs": 6113926
+   },
+   "arpa2fst_warnings": [
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR",
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3136 [-4.9215913\t9\t-0.089985326] skipped: word '9' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3137 [-4.9215913\t22\t-0.089985326] skipped: word '22' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3138 [-4.9215913\t50\t-0.089985326] skipped: word '50' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3142 [-4.9215913\t18\t-0.089985326] skipped: word '18' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3143 [-4.9215913\t33\t-0.089985326] skipped: word '33' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:259) Of 376 parse warnings, 5 were reported. Run program with --max-arpa-warnings=-1 to see all warnings"
+   ]
+  },
+  "lex_lvow__flat0": {
+   "tokenizer": "/root/persian_asr_data/tok/fa_lex_lvow.tknz",
+   "graph": "/root/persian_asr_data/graph/r2/fa_lex_lvow__flat0/TLG.fst",
+   "build_s": 17,
+   "lexiconp_entries": 21001,
+   "lexiconp_first_line": "<unk> 1.0 <unk>",
+   "words_txt": 21005,
+   "units_txt": 31,
+   "TLG_bytes": 2759294,
+   "TLG": {
+    "# of states": 39737,
+    "# of arcs": 142649
+   },
+   "arpa2fst_warnings": [
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR",
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR"
+   ]
+  },
+  "bpe_1h__fa_clean": {
+   "tokenizer": "/root/persian_asr_data/tok/fa_1h_bpe500_id.tknz",
+   "graph": "/root/persian_asr_data/graph/r2/fa_1h_bpe500_id__fa_clean/TLG.fst",
+   "build_s": 28,
+   "lexiconp_entries": 21001,
+   "lexiconp_first_line": "<unk> 1.0 <unk>",
+   "words_txt": 21005,
+   "units_txt": 500,
+   "TLG_bytes": 73106798,
+   "TLG": {
+    "# of states": 1153521,
+    "# of arcs": 3704030
+   },
+   "arpa2fst_warnings": [
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR",
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3136 [-4.9215913\t9\t-0.089985326] skipped: word '9' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3137 [-4.9215913\t22\t-0.089985326] skipped: word '22' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3138 [-4.9215913\t50\t-0.089985326] skipped: word '50' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3142 [-4.9215913\t18\t-0.089985326] skipped: word '18' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3143 [-4.9215913\t33\t-0.089985326] skipped: word '33' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:259) Of 376 parse warnings, 5 were reported. Run program with --max-arpa-warnings=-1 to see all warnings"
+   ]
+  },
+  "bpe_1h__flat0": {
+   "tokenizer": "/root/persian_asr_data/tok/fa_1h_bpe500_id.tknz",
+   "graph": "/root/persian_asr_data/graph/r2/fa_1h_bpe500_id__flat0/TLG.fst",
+   "build_s": 13,
+   "lexiconp_entries": 21001,
+   "lexiconp_first_line": "<unk> 1.0 <unk>",
+   "words_txt": 21005,
+   "units_txt": 500,
+   "TLG_bytes": 3544538,
+   "TLG": {
+    "# of states": 20874,
+    "# of arcs": 205874
+   },
+   "arpa2fst_warnings": [
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR",
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR"
+   ]
+  },
+  "bpe_10h__fa_clean": {
+   "tokenizer": "/root/persian_asr_data/tok/fa_10h_bpe500_id.tknz",
+   "graph": "/root/persian_asr_data/graph/r2/fa_10h_bpe500_id__fa_clean/TLG.fst",
+   "build_s": 26,
+   "lexiconp_entries": 21001,
+   "lexiconp_first_line": "<unk> 1.0 <unk>",
+   "words_txt": 21005,
+   "units_txt": 500,
+   "TLG_bytes": 72572574,
+   "TLG": {
+    "# of states": 1141005,
+    "# of arcs": 3680028
+   },
+   "arpa2fst_warnings": [
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR",
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3136 [-4.9215913\t9\t-0.089985326] skipped: word '9' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3137 [-4.9215913\t22\t-0.089985326] skipped: word '22' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3138 [-4.9215913\t50\t-0.089985326] skipped: word '50' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3142 [-4.9215913\t18\t-0.089985326] skipped: word '18' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:219) line 3143 [-4.9215913\t33\t-0.089985326] skipped: word '33' not in symbol table",
+    "WARNING (arpa2fst[5.5.1182~1-e02e3]:Read():arpa-file-parser.cc:259) Of 376 parse warnings, 5 were reported. Run program with --max-arpa-warnings=-1 to see all warnings"
+   ]
+  },
+  "bpe_10h__flat0": {
+   "tokenizer": "/root/persian_asr_data/tok/fa_10h_bpe500_id.tknz",
+   "graph": "/root/persian_asr_data/graph/r2/fa_10h_bpe500_id__flat0/TLG.fst",
+   "build_s": 13,
+   "lexiconp_entries": 21001,
+   "lexiconp_first_line": "<unk> 1.0 <unk>",
+   "words_txt": 21005,
+   "units_txt": 500,
+   "TLG_bytes": 3658862,
+   "TLG": {
+    "# of states": 20869,
+    "# of arcs": 213023
+   },
+   "arpa2fst_warnings": [
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR",
+    "WARNING: All log messages before absl::InitializeLog() is called are written to STDERR"
+   ]
+  }
+ },
+ "labels": {
+  "lg2p": {
+   "train_1h": {
+    "utts": 1005,
+    "words": 5736,
+    "words_without_pron": 0,
+    "word_types_without_pron": 0
+   },
+   "train_10h": {
+    "utts": 10080,
+    "words": 57709,
+    "words_without_pron": 14,
+    "word_types_without_pron": 13
+   },
+   "train_full": {
+    "utts": 78005,
+    "words": 446896,
+    "words_without_pron": 70,
+    "word_types_without_pron": 52
+   },
+   "dev": {
+    "utts": 10755,
+    "words": 62405,
+    "words_without_pron": 22,
+    "word_types_without_pron": 18
+   },
+   "test": {
+    "utts": 10755,
+    "words": 73606,
+    "words_without_pron": 18,
+    "word_types_without_pron": 14
+   }
+  },
+  "lvow": {
+   "train_1h": {
+    "utts": 1005,
+    "words": 5736,
+    "words_without_pron": 0,
+    "word_types_without_pron": 0
+   },
+   "train_10h": {
+    "utts": 10080,
+    "words": 57709,
+    "words_without_pron": 14,
+    "word_types_without_pron": 13
+   },
+   "train_full": {
+    "utts": 78005,
+    "words": 446896,
+    "words_without_pron": 70,
+    "word_types_without_pron": 52
+   },
+   "dev": {
+    "utts": 10755,
+    "words": 62405,
+    "words_without_pron": 22,
+    "word_types_without_pron": 18
+   },
+   "test": {
+    "utts": 10755,
+    "words": 73606,
+    "words_without_pron": 18,
+    "word_types_without_pron": 14
+   }
+  }
+ }
+}

@@ -78,12 +78,12 @@ Rule unchanged: no number is reported unless a run produced it.
     - The model behaves almost like a consonant-skeleton transliteration: ی -> j, final silent ه -> h (که -> k h),
       و -> o, ج -> `d z`, چ -> `t ʃ`.
 
-### Step 2 — audio and features (Colab CPU `cpu0`): in progress
+### Step 2 — audio and features (Colab CPU `cpu0`): DONE
 - CV 27.0 fa from MDC (dataset `cmu5xazgy00finq074vaqo1b3`, key from `~/.mdc.env`, never printed): 11,236,660,956 B
   in 132 s, sha256 `f71fd362846433376b529d3f2ce4258a4075d9da8fe2b0f4b12465c12672a65d`; 12 GB extracted.
   `/home/cc/persian_asr_data` -> `/root/persian_asr_data` symlink so round-1 `wav.scp` paths resolve unchanged:
   train_full 78,005 / dev 10,755 / test 10,755 entries, 0 missing files (`scripts/colab/step2_download.sh`).
-- fbank80 extraction (`scripts/extract_feats.py --nj 8`): running.
+- fbank80 extraction (`scripts/extract_feats.py --nj 8`): DONE, see Step 3 below.
 
 ### D2 check (`scripts/round2/check_d2.py` -> `results/round2/check_d2.json`): PASSED (2026-12-04, before features)
 - train_1h 1,005 / train_10h 10,080 / train_full 78,005 / dev 10,755 / test 10,755 IDs = data card; unique;
@@ -108,7 +108,50 @@ Rule unchanged: no number is reported unless a run produced it.
   best-3 + latest), every 15 min, files younger than 60 s skipped; everything else `rclone copy` (`scripts/colab/gpu_job.sh`).
 - MDC key supplied (stored in `~/.mdc.env`, 600).
 
-### Step 3 (in progress) — decisions and tools
+### Step 3 — lexicons, phone set, graphs, labels (Colab CPU `cpu0`, 2026-12-04): DONE
+- **Lexicons** (`scripts/round2/build_lexicons.py` -> `results/round2/lexicons_report.json`; files on Drive only):
+  29,762 words (21,052 LM vocabulary + dev/test types). 75 words have no pronunciation (Latin script; no digit tokens
+  occur), 52 of them in the LM vocabulary -> dropped from both lexicons and the LM (D4): **decoding vocabulary 21,000**.
+  - L-G2P: 23 phones. Prof. Ou's word fix applied: بغلیمون (+ آووکادو, dev/test only).
+  - L-vow: 29 phones. LM words from KaamelDict 12,608 (+934 via the ZWNJ-free form), from persian-byt5-g2p 7,458;
+    212 KaamelDict prob ties and 907 multi-pronunciation words without probs -> first listed; 20 KaamelDict rows
+    without pronunciation skipped; 4 pronunciations contained a space (dropped).
+  - KAAMEL_MAP (KaamelDict/ByT5 symbol -> ours): A ɒ, a æ, e e, o o, i i, u u, y j, j d͡ʒ, C t͡ʃ, S ʃ, Z ʒ, q ɣ, ? ʔ,
+    x x, g ɡ, p pʰ, r r, b d f h k l m n s t v z unchanged. Affricates use Whistle's tie-bar spelling.
+- **Phones vs Whistle-small** (`results/round2/phones_vs_whistle.md`, units dumped to `results/round2/whistle_small_units.txt`
+  from `tokenizer_mul10.tknz`): the only missing phone is **pʰ** (absent from whistle_small_units.txt:1-75; Prof. Ou's
+  rule `docs/lang_process_eng.md:129`). `t͡ʃ` = whistle_small_units.txt:40, `d͡ʒ` = :50 (L-vow).
+  P1 init: pʰ row copied from Whistle's `p` row (user, 2026-12-04).
+- **Prof. Ou's 27-phone set (section 4) vs our lexicons** (`results/round2/phone_inventory_r2.md`):
+  - absent from L-G2P (23): **a i u æ**; absent from L-vow (29): **a**. L-vow phones not in Ou's set: d͡ʒ t͡ʃ v.
+  - L-vow-only phones in the L-vow training labels (count, % of phone tokens):
+
+    | phone | train_1h | train_10h | train_full |
+    |---|---|---|---|
+    | æ | 3,258 (11.39%) | 32,250 (11.26%) | 249,787 (11.27%) |
+    | i | 1,742 (6.09%) | 17,100 (5.97%) | 132,783 (5.99%) |
+    | u | 568 (1.99%) | 6,119 (2.14%) | 47,183 (2.13%) |
+    | v | 342 (1.2%) | 3,312 (1.16%) | 26,420 (1.19%) |
+    | d͡ʒ | 221 (0.77%) | 2,226 (0.78%) | 17,882 (0.81%) |
+    | t͡ʃ | 157 (0.55%) | 1,625 (0.57%) | 11,961 (0.54%) |
+    | all phone tokens | 28,612 | 286,441 | 2,216,749 |
+- **Tokenizers:** `fa_lex_lg2p` 25 units (blank, `<unk>`, 23 phones), `fa_lex_lvow` 31 units; units = the LM lexicon's
+  phones. The two dev/test-only Ou-fixed words (آووکادو, بغلیمون) use `a i u æ`, which no L-G2P training word has:
+  they are left out of the L-G2P tokenizer lexicon (no output unit without training data; `<unk>` in validation
+  targets only) and listed in `step3_graphs.json`; PER references keep them. BPE: `fa_{1h,10h}_bpe500_id` (new,
+  identity normalization, D7), `fa_full_bpe500_id` (round 1).
+- **Graphs** (`scripts/round2/step3_graphs.py` -> `results/round2/step3_graphs.json`), all with 21,001 lexicon entries
+  (21,000 words + `<unk>` first -> `<unk>` unit): `<tok>__fa_clean` (LM) and `<tok>__flat0` (no LM).
+  52 unigrams / 91 bigrams / 111 trigrams / 122 4-grams of the fa_clean ARPA contain a dropped word and are
+  skipped by arpa2fst. TLG sizes: L-G2P 105.7 MB, L-vow 123.9 MB, BPE 1h 73.1 MB, 10h 72.6 MB.
+- **Labels** (`DATA/lexicon/<lex>/labels/<set>.phn`): the 52 dropped words occur 70 times in train_full (14 in
+  train_10h, 0 in 1h) -> `<unk>` in training targets; dev 22 and test 18 word tokens have no pronunciation (left out
+  of the PER references).
+- **Step 2 features:** 99,515 / 99,515 utterances in 3,545 s, 0 failed, 12 GB; on Drive (`prep/fa/feats`, 15.5 GiB with
+  scps; overwritten round-1 scps kept in `gdrive:persian_asr/backup/2026-12-04_prep_fa`). D2 check with
+  `--strict-feats`: PASSED (feats.scp and both label sets have exactly the text IDs).
+
+### Step 3 — decisions and tools
 - **Kaldi** minimal build on Colab CPU (`scripts/colab/build_kaldi_colab.sh` -> round-1 `build_kaldi_min.sh`):
   - Built OK in 1,233 s on 8 vCPU; cached on Drive (`cache/ubuntu24.04/kaldi_min.tar.gz`, 109 MB + `cat_latgen.tar.gz`).
 - **Colab exec stability:**

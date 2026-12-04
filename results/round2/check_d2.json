@@ -1,0 +1,98 @@
+{
+ "sets": {
+  "train_1h": {
+   "utts": 1005,
+   "card_utts": 1005,
+   "unique": 1005,
+   "sha256_sorted_ids": "2e516dd05576e11cc015caa139f5d4ee2550807a833477f7874f9afefa828fa9",
+   "wav.scp": "same IDs",
+   "feats.scp": "same IDs",
+   "labels_lg2p": "same IDs",
+   "labels_lvow": "same IDs"
+  },
+  "train_10h": {
+   "utts": 10080,
+   "card_utts": 10080,
+   "unique": 10080,
+   "sha256_sorted_ids": "58faa285b384ec7f9e14a6c7142878b1283722af03056a43bdbc0c1d760fba32",
+   "wav.scp": "same IDs",
+   "feats.scp": "same IDs",
+   "labels_lg2p": "same IDs",
+   "labels_lvow": "same IDs"
+  },
+  "train_full": {
+   "utts": 78005,
+   "card_utts": 78005,
+   "unique": 78005,
+   "sha256_sorted_ids": "40b214c31bedc82274de9211cf34f2e10f5675c94a52d37a249c1fc7c8f5a7c4",
+   "wav.scp": "same IDs",
+   "feats.scp": "same IDs",
+   "labels_lg2p": "same IDs",
+   "labels_lvow": "same IDs"
+  },
+  "dev": {
+   "utts": 10755,
+   "card_utts": 10755,
+   "unique": 10755,
+   "sha256_sorted_ids": "df34a7cfa59ecdb7bbb72786e8b5f623dd9a1ee11301a3044f02a5a40b46ab4f",
+   "wav.scp": "same IDs",
+   "feats.scp": "same IDs",
+   "labels_lg2p": "same IDs",
+   "labels_lvow": "same IDs"
+  },
+  "test": {
+   "utts": 10755,
+   "card_utts": 10755,
+   "unique": 10755,
+   "sha256_sorted_ids": "10380856fb1221217ce7cd9e88af660c9cceea1a31de9703006611dd7c8775e1",
+   "wav.scp": "same IDs",
+   "feats.scp": "same IDs",
+   "labels_lg2p": "same IDs",
+   "labels_lvow": "same IDs"
+  }
+ },
+ "nesting": {
+  "1h<=10h": true,
+  "10h<=full": true,
+  "train&dev": 0,
+  "train&test": 0,
+  "dev&test": 0
+ },
+ "lm_text_equals_train_full_text": true,
+ "round1_hyps": {
+  "exp/fa_S1_10h_bpe500_s0/decode/dev/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S1_10h_bpe500_s0/decode/dev/greedy.hyp": "same IDs",
+  "exp/fa_S1_10h_bpe500_s0/decode/test/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S1_10h_bpe500_s0/decode/test/greedy.hyp": "same IDs",
+  "exp/fa_S1_1h_bpe500_s0/decode/dev/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S1_1h_bpe500_s0/decode/dev/greedy.hyp": "same IDs",
+  "exp/fa_S1_1h_bpe500_s0/decode/test/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S1_1h_bpe500_s0/decode/test/greedy.hyp": "same IDs",
+  "exp/fa_S1_full_bpe500_s0/decode/dev/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S1_full_bpe500_s0/decode/dev/greedy.hyp": "same IDs",
+  "exp/fa_S1_full_bpe500_s0/decode/test/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S1_full_bpe500_s0/decode/test/greedy.hyp": "same IDs",
+  "exp/fa_S1mono_10h_bpe500_s0/decode/dev/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S1mono_10h_bpe500_s0/decode/dev/greedy.hyp": "same IDs",
+  "exp/fa_S1mono_10h_bpe500_s0/decode/test/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S1mono_10h_bpe500_s0/decode/test/greedy.hyp": "same IDs",
+  "exp/fa_S1mono_1h_bpe500_s0/decode/dev/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S1mono_1h_bpe500_s0/decode/dev/greedy.hyp": "same IDs",
+  "exp/fa_S1mono_1h_bpe500_s0/decode/test/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S1mono_1h_bpe500_s0/decode/test/greedy.hyp": "same IDs",
+  "exp/fa_S2_10h_bpe500_s0/decode/dev/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S2_10h_bpe500_s0/decode/dev/greedy.hyp": "same IDs",
+  "exp/fa_S2_10h_bpe500_s0/decode/test/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S2_10h_bpe500_s0/decode/test/greedy.hyp": "same IDs",
+  "exp/fa_S2_1h_bpe500_s0/decode/dev/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S2_1h_bpe500_s0/decode/dev/greedy.hyp": "same IDs",
+  "exp/fa_S2_1h_bpe500_s0/decode/test/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S2_1h_bpe500_s0/decode/test/greedy.hyp": "same IDs",
+  "exp/fa_S2_full_bpe500_s0/decode/dev/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S2_full_bpe500_s0/decode/dev/greedy.hyp": "same IDs",
+  "exp/fa_S2_full_bpe500_s0/decode/test/fst_fa_clean_best.hyp": "same IDs",
+  "exp/fa_S2_full_bpe500_s0/decode/test/greedy.hyp": "same IDs"
+ },
+ "round1_hyps_mismatch": 0,
+ "errors": []
+}

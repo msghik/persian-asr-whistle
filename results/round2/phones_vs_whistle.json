@@ -1,0 +1,252 @@
+{
+ "whistle_units": 75,
+ "our_phones_union": 29,
+ "missing": [
+  "pʰ"
+ ],
+ "missing_lg2p": [
+  "pʰ"
+ ],
+ "missing_lvow": [
+  "pʰ"
+ ],
+ "similar_whistle_units_for_missing": {
+  "pʰ": [
+   "p"
+  ]
+ },
+ "rows": [
+  {
+   "phone": "b",
+   "codepoints": "U+0062",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:58; pretrained/whistle-small/lexicon_mul10.txt:3"
+  },
+  {
+   "phone": "d",
+   "codepoints": "U+0064",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:23; pretrained/whistle-small/lexicon_mul10.txt:3"
+  },
+  {
+   "phone": "d͡ʒ",
+   "codepoints": "U+0064 U+0361 U+0292",
+   "in_whistle": true,
+   "in_L-G2P": false,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:50; pretrained/whistle-small/lexicon_mul10.txt:36"
+  },
+  {
+   "phone": "e",
+   "codepoints": "U+0065",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:27; pretrained/whistle-small/lexicon_mul10.txt:6"
+  },
+  {
+   "phone": "f",
+   "codepoints": "U+0066",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:42; pretrained/whistle-small/lexicon_mul10.txt:13"
+  },
+  {
+   "phone": "h",
+   "codepoints": "U+0068",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:15; pretrained/whistle-small/lexicon_mul10.txt:319"
+  },
+  {
+   "phone": "i",
+   "codepoints": "U+0069",
+   "in_whistle": true,
+   "in_L-G2P": false,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:41; pretrained/whistle-small/lexicon_mul10.txt:7"
+  },
+  {
+   "phone": "j",
+   "codepoints": "U+006A",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:3; pretrained/whistle-small/lexicon_mul10.txt:14"
+  },
+  {
+   "phone": "k",
+   "codepoints": "U+006B",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:20; pretrained/whistle-small/lexicon_mul10.txt:7"
+  },
+  {
+   "phone": "l",
+   "codepoints": "U+006C",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:71; pretrained/whistle-small/lexicon_mul10.txt:11"
+  },
+  {
+   "phone": "m",
+   "codepoints": "U+006D",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:7; pretrained/whistle-small/lexicon_mul10.txt:7"
+  },
+  {
+   "phone": "n",
+   "codepoints": "U+006E",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:26; pretrained/whistle-small/lexicon_mul10.txt:1"
+  },
+  {
+   "phone": "o",
+   "codepoints": "U+006F",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:46; pretrained/whistle-small/lexicon_mul10.txt:3"
+  },
+  {
+   "phone": "pʰ",
+   "codepoints": "U+0070 U+02B0",
+   "in_whistle": false,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "absent from results/round2/whistle_small_units.txt:1-75"
+  },
+  {
+   "phone": "r",
+   "codepoints": "U+0072",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:52; pretrained/whistle-small/lexicon_mul10.txt:5"
+  },
+  {
+   "phone": "s",
+   "codepoints": "U+0073",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:4; pretrained/whistle-small/lexicon_mul10.txt:10"
+  },
+  {
+   "phone": "t",
+   "codepoints": "U+0074",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:61; pretrained/whistle-small/lexicon_mul10.txt:10"
+  },
+  {
+   "phone": "t͡ʃ",
+   "codepoints": "U+0074 U+0361 U+0283",
+   "in_whistle": true,
+   "in_L-G2P": false,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:40; pretrained/whistle-small/lexicon_mul10.txt:8"
+  },
+  {
+   "phone": "u",
+   "codepoints": "U+0075",
+   "in_whistle": true,
+   "in_L-G2P": false,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:34; pretrained/whistle-small/lexicon_mul10.txt:5"
+  },
+  {
+   "phone": "v",
+   "codepoints": "U+0076",
+   "in_whistle": true,
+   "in_L-G2P": false,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:14; pretrained/whistle-small/lexicon_mul10.txt:6"
+  },
+  {
+   "phone": "x",
+   "codepoints": "U+0078",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:54; pretrained/whistle-small/lexicon_mul10.txt:311"
+  },
+  {
+   "phone": "z",
+   "codepoints": "U+007A",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:32; pretrained/whistle-small/lexicon_mul10.txt:235"
+  },
+  {
+   "phone": "æ",
+   "codepoints": "U+00E6",
+   "in_whistle": true,
+   "in_L-G2P": false,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:48; pretrained/whistle-small/lexicon_mul10.txt:1"
+  },
+  {
+   "phone": "ɒ",
+   "codepoints": "U+0252",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:10; pretrained/whistle-small/lexicon_mul10.txt:11687"
+  },
+  {
+   "phone": "ɡ",
+   "codepoints": "U+0261",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:5; pretrained/whistle-small/lexicon_mul10.txt:15"
+  },
+  {
+   "phone": "ɣ",
+   "codepoints": "U+0263",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:33; pretrained/whistle-small/lexicon_mul10.txt:313"
+  },
+  {
+   "phone": "ʃ",
+   "codepoints": "U+0283",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:69; pretrained/whistle-small/lexicon_mul10.txt:44"
+  },
+  {
+   "phone": "ʒ",
+   "codepoints": "U+0292",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:73; pretrained/whistle-small/lexicon_mul10.txt:114"
+  },
+  {
+   "phone": "ʔ",
+   "codepoints": "U+0294",
+   "in_whistle": true,
+   "in_L-G2P": true,
+   "in_L-vow": true,
+   "citation": "results/round2/whistle_small_units.txt:53; pretrained/whistle-small/lexicon_mul10.txt:450822"
+  }
+ ]
+}

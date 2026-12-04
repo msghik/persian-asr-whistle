@@ -1,0 +1,277 @@
+{
+ "ou_set": [
+  {
+   "phone": "a",
+   "doc_line": "docs/lang_process_eng.md:165",
+   "in_L-G2P": false,
+   "in_L-vow": false
+  },
+  {
+   "phone": "b",
+   "doc_line": "docs/lang_process_eng.md:166",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "d",
+   "doc_line": "docs/lang_process_eng.md:167",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "e",
+   "doc_line": "docs/lang_process_eng.md:168",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "f",
+   "doc_line": "docs/lang_process_eng.md:169",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "h",
+   "doc_line": "docs/lang_process_eng.md:170",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "i",
+   "doc_line": "docs/lang_process_eng.md:171",
+   "in_L-G2P": false,
+   "in_L-vow": true
+  },
+  {
+   "phone": "j",
+   "doc_line": "docs/lang_process_eng.md:172",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "k",
+   "doc_line": "docs/lang_process_eng.md:173",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "l",
+   "doc_line": "docs/lang_process_eng.md:174",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "m",
+   "doc_line": "docs/lang_process_eng.md:175",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "n",
+   "doc_line": "docs/lang_process_eng.md:176",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "o",
+   "doc_line": "docs/lang_process_eng.md:177",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "pʰ",
+   "doc_line": "docs/lang_process_eng.md:178",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "r",
+   "doc_line": "docs/lang_process_eng.md:179",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "s",
+   "doc_line": "docs/lang_process_eng.md:180",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "t",
+   "doc_line": "docs/lang_process_eng.md:181",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "u",
+   "doc_line": "docs/lang_process_eng.md:182",
+   "in_L-G2P": false,
+   "in_L-vow": true
+  },
+  {
+   "phone": "x",
+   "doc_line": "docs/lang_process_eng.md:183",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "z",
+   "doc_line": "docs/lang_process_eng.md:184",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "æ",
+   "doc_line": "docs/lang_process_eng.md:185",
+   "in_L-G2P": false,
+   "in_L-vow": true
+  },
+  {
+   "phone": "ɒ",
+   "doc_line": "docs/lang_process_eng.md:186",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "ɡ",
+   "doc_line": "docs/lang_process_eng.md:187",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "ɣ",
+   "doc_line": "docs/lang_process_eng.md:188",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "ʃ",
+   "doc_line": "docs/lang_process_eng.md:189",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "ʒ",
+   "doc_line": "docs/lang_process_eng.md:190",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  },
+  {
+   "phone": "ʔ",
+   "doc_line": "docs/lang_process_eng.md:191",
+   "in_L-G2P": true,
+   "in_L-vow": true
+  }
+ ],
+ "n_phones": {
+  "lg2p": 23,
+  "lvow": 29
+ },
+ "ou_absent_from_L-G2P": [
+  "a",
+  "i",
+  "u",
+  "æ"
+ ],
+ "ou_absent_from_L-vow": [
+  "a"
+ ],
+ "L-G2P_not_in_ou": [],
+ "L-vow_not_in_ou": [
+  "d͡ʒ",
+  "t͡ʃ",
+  "v"
+ ],
+ "L-vow_only": [
+  "d͡ʒ",
+  "i",
+  "t͡ʃ",
+  "u",
+  "v",
+  "æ"
+ ],
+ "L-G2P_only": [],
+ "train_label_counts": {
+  "train_1h": {
+   "phone_tokens": 28612,
+   "d͡ʒ": {
+    "count": 221,
+    "pct": 0.77
+   },
+   "i": {
+    "count": 1742,
+    "pct": 6.09
+   },
+   "t͡ʃ": {
+    "count": 157,
+    "pct": 0.55
+   },
+   "u": {
+    "count": 568,
+    "pct": 1.99
+   },
+   "v": {
+    "count": 342,
+    "pct": 1.2
+   },
+   "æ": {
+    "count": 3258,
+    "pct": 11.39
+   }
+  },
+  "train_10h": {
+   "phone_tokens": 286441,
+   "d͡ʒ": {
+    "count": 2226,
+    "pct": 0.78
+   },
+   "i": {
+    "count": 17100,
+    "pct": 5.97
+   },
+   "t͡ʃ": {
+    "count": 1625,
+    "pct": 0.57
+   },
+   "u": {
+    "count": 6119,
+    "pct": 2.14
+   },
+   "v": {
+    "count": 3312,
+    "pct": 1.16
+   },
+   "æ": {
+    "count": 32250,
+    "pct": 11.26
+   }
+  },
+  "train_full": {
+   "phone_tokens": 2216749,
+   "d͡ʒ": {
+    "count": 17882,
+    "pct": 0.81
+   },
+   "i": {
+    "count": 132783,
+    "pct": 5.99
+   },
+   "t͡ʃ": {
+    "count": 11961,
+    "pct": 0.54
+   },
+   "u": {
+    "count": 47183,
+    "pct": 2.13
+   },
+   "v": {
+    "count": 26420,
+    "pct": 1.19
+   },
+   "æ": {
+    "count": 249787,
+    "pct": 11.27
+   }
+  }
+ }
+}
