@@ -115,7 +115,9 @@ def main() -> None:
     res["arpa"] = arpa_ngrams_with(drop_ids)
 
     toks = {f"lex_{n}": catrun.ensure_lexicon_tokenizer(n) for n in ("lg2p", "lvow")}
-    toks.update({f"bpe_{s}": catrun.ensure_tokenizer("fa", f"train_{s}", s, force_identity=True) for s in ("1h", "10h")})
+    toks.update({f"bpe_{s}": catrun.ensure_tokenizer("fa", f"train_{s}", s, force_identity=True) for s in ("1h", "10h", "full")})
+    # full: round 1's fa_full_bpe500_id tokenizer (already ZWNJ-keeping), so round 1's S2 full model can be re-decoded
+    # with the same 21,000-word graphs as every round-2 system
     res["tokenizers"] = {}
     for k, t in toks.items():
         tk = tknz.load(str(t))
