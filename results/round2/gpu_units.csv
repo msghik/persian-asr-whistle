@@ -1,2 +1,3 @@
 run_id,gpu,session,start,end,runtime_h,balance_before,balance_after,usage_rate_seen,units_gpu,status
 bench_fa_P1-lg2p_10h_s0,L4,g12041342,2026-12-04T14:00:20,2026-12-04T14:02:03,0.029,737.49,737.49,,-0.01,FAILED vm_setup
+bench_fa_P1-lg2p_10h_s0,L4,g12041402,2026-12-04T14:09:04,2026-12-04T17:26:04,3.283,737.34,727.86,2.73,9.48,DONE; corrected: no CPU VM was alive (driver had subtracted 0.85); ~2.7 h of it idle (hung push)

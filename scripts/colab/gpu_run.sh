@@ -6,14 +6,16 @@
 # Env: TESTS=1 also runs pytest (incl. the CUDA-only test_cat_ctc_patch) on the GPU before the job (in gpu_job.sh).
 # Units: `colab usage` balance just before `colab new` and just after `colab stop`. The delta includes any other
 # runtime alive at the same time (the CPU VM, 0.26 units/h, measured), so the log also records the usage rate seen
-# while the job ran; units_gpu = delta - CPU_RATE * hours when the CPU VM was alive (CPU_ALIVE=1, default).
+# while the job ran; units_gpu = delta - CPU_RATE * (hours another runtime was seen alive, sampled at every poll).
+# GPU jobs run one at a time (scripts/colab/queue.sh), so the only other runtime can be the CPU VM. (The first version
+# assumed the CPU VM was always alive and under-counted the benchmark by 0.85 units; corrected in the csv.)
 # -> results/round2/gpu_units.csv (one line per run segment)
 set -uo pipefail
 GPU=$1; RUN=$2; shift 2; [ "${1:-}" = "--" ] && shift
 HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../.." && pwd)
 CX="bash $HERE/cx.sh"
-S=g$(date +%m%d%H%M)
-CPU_RATE=${CPU_RATE:-0.26}; CPU_ALIVE=${CPU_ALIVE:-1}
+S=g$(date +%m%d%H%M%S)
+CPU_RATE=${CPU_RATE:-0.26}; OTHER_S=0   # seconds during which another runtime (the CPU VM) was seen alive
 OUT=$REPO/results/round2/gpu_units.csv
 bal() { colab usage 2>/dev/null | grep -o 'balance: [0-9.]*' | awk '{print $2}'; }
 rate() { colab usage 2>/dev/null | grep -o 'rate: [0-9.]*' | awk '{print $2}'; }
@@ -40,9 +42,9 @@ stop_vm() {
   colab stop -s "$S" </dev/null >/dev/null 2>&1 || colab stop -s "$S" </dev/null
   T1=$(date +%s); sleep 20; B1=$(bal)
   H=$(python3 -c "print(round(($T1-$T0)/3600,3))")
-  U=$(python3 -c "d=float('$B0')-float('$B1'); print(round(d - ($CPU_RATE*$H if $CPU_ALIVE else 0), 2))")
+  U=$(python3 -c "d=float('$B0')-float('$B1'); print(round(d - $CPU_RATE*$OTHER_S/3600, 2))")
   [ -f "$OUT" ] || echo "run_id,gpu,session,start,end,runtime_h,balance_before,balance_after,usage_rate_seen,units_gpu,status" > "$OUT"
-  echo "$RUN,$GPU,$S,$(date -d @$T0 +%FT%T),$(date -d @$T1 +%FT%T),$H,$B0,$B1,${RATE_SEEN:-},$U,${STATUS:-unknown}" >> "$OUT"
+  echo "$RUN,$GPU,$S,$(date -d @$T0 +%FT%T),$(date -d @$T1 +%FT%T),$H,$B0,$B1,${RATE_SEEN:-},$U,${STATUS:-unknown}; other runtime alive ~$((OTHER_S / 60)) min" >> "$OUT"
   echo "[gpu_run] released $S after $H h; balance $B0 -> $B1; units for this GPU run ~ $U; status ${STATUS:-unknown}"
 }
 trap stop_vm EXIT INT TERM
@@ -52,6 +54,8 @@ $CX bg "$S" "$RUN" "TESTS=${TESTS:-0} bash /content/persian-asr-whistle/scripts/
 RATE_SEEN=$(rate)
 fails=0
 while sleep 120; do
+  n_s=$(timeout 120 colab sessions </dev/null 2>/dev/null | grep -c '^\[')
+  [ "${n_s:-0}" -gt 1 ] && OTHER_S=$((OTHER_S + 120))
   st=$(timeout 200 $CX run "$S" "cat /content/logs/$RUN.status; tail -c 400 /content/logs/$RUN.log | tail -2" 120 2>/dev/null)
   if [ -z "$st" ] || ! grep -q '__EXIT__ 0' <<<"$st"; then
     fails=$((fails + 1)); echo "[gpu_run] $(date +%T) no answer ($fails)"
