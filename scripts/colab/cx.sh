@@ -1,7 +1,8 @@
 #!/bin/bash
 # VPS-side helpers to drive a Colab VM through `colab exec` (colab ssh returns HTTP 403 on this account).
 #   cx.sh run  SESSION 'shell cmd' [timeout_s]   run synchronously, stream output, exit with the command's status
-#   cx.sh bg   SESSION JOB 'shell cmd'            start detached (setsid nohup); log /content/logs/JOB.log
+#   cx.sh bg   SESSION JOB 'shell cmd'            start detached (setsid nohup nice -n 10: a full-CPU job otherwise starves
+#                                                 the VM's Jupyter server and `colab exec` loses its websocket); log /content/logs/JOB.log
 #   cx.sh tail SESSION JOB [n]                    last n lines of the job log + whether it is still running
 #   cx.sh push SESSION                            upload this repo (tracked + untracked, not ignored) over /content/persian-asr-whistle
 #                                                 (extracts in place: never deletes, so results written on the VM survive)
@@ -23,21 +24,30 @@ p.wait()
 print("__EXIT__", p.returncode, flush=True)
 """)
 PY
-  colab exec -s "$S" --timeout "${2:-600}" -f "$TMP/job.py" </dev/null | tee "$TMP/out"
+  local tries=${RETRY:-1} k
+  for ((k = 1; k <= tries; k++)); do
+    colab exec -s "$S" --timeout "${2:-600}" -f "$TMP/job.py" </dev/null 2>&1 | tee "$TMP/out" | grep -v '^[│╭╰ ]' || true
+    if grep -q '__EXIT__' "$TMP/out"; then break; fi
+    # `colab exec` sometimes loses its websocket ("Connection was lost.") even on short calls (2026-12-04).
+    echo "[cx] no exit marker (attempt $k/$tries)$(grep -q 'Connection was lost' "$TMP/out" && echo ': connection lost')" >&2
+    [ "$k" -lt "$tries" ] && sleep 10
+  done
   rc=$(grep -o '__EXIT__ [0-9-]*' "$TMP/out" | tail -1 | cut -d' ' -f2)
   [ "${rc:-1}" = 0 ]
 }
+# Idempotent actions retry when the websocket drops; `run` does not (it may have side effects), unless RETRY is set.
+case $ACT in push|secrets|wipe|tail|bg) RETRY=${RETRY:-4} ;; esac
 case $ACT in
   run)  py_run "$1" "${2:-600}" ;;
   bg)   JOB=$1; CMD=$2
         printf '%s\n' "$CMD" > "$TMP/$JOB.sh"
-        colab upload -s "$S" "$TMP/$JOB.sh" "/content/_job_$JOB.sh" </dev/null >/dev/null
-        py_run "mkdir -p /content/logs /content/jobs; mv /content/_job_$JOB.sh /content/jobs/$JOB.sh; cd /content; setsid nohup bash /content/jobs/$JOB.sh > /content/logs/$JOB.log 2>&1 < /dev/null & echo \$! > /content/logs/$JOB.pid; echo started $JOB pid \$(cat /content/logs/$JOB.pid)" 60 ;;
+        for k in 1 2 3; do colab upload -s "$S" "$TMP/$JOB.sh" "/content/_job_$JOB.sh" </dev/null >/dev/null && break; sleep 10; done
+        py_run "mkdir -p /content/logs /content/jobs; if [ -f /content/logs/$JOB.pid ] && kill -0 \$(cat /content/logs/$JOB.pid) 2>/dev/null; then echo $JOB already running pid \$(cat /content/logs/$JOB.pid); exit 0; fi; if [ -f /content/_job_$JOB.sh ]; then mv /content/_job_$JOB.sh /content/jobs/$JOB.sh; fi; cd /content; setsid nohup nice -n 10 bash /content/jobs/$JOB.sh > /content/logs/$JOB.log 2>&1 < /dev/null & echo \$! > /content/logs/$JOB.pid; echo started $JOB pid \$(cat /content/logs/$JOB.pid)" 60 ;;
   tail) JOB=$1; N=${2:-30}
         py_run "tail -n $N /content/logs/$JOB.log; if kill -0 \$(cat /content/logs/$JOB.pid) 2>/dev/null; then echo '[RUNNING]'; else echo '[STOPPED]'; fi" 120 ;;
   push) (cd "$REPO" && git ls-files -co --exclude-standard -z | tar --null -czf "$TMP/repo.tgz" -T -)
-        colab upload -s "$S" "$TMP/repo.tgz" /content/repo.tgz </dev/null >/dev/null
-        py_run "mkdir -p /content/persian-asr-whistle && tar -xzf /content/repo.tgz -C /content/persian-asr-whistle && rm /content/repo.tgz && echo pushed" 120 ;;
+        for k in 1 2 3; do colab upload -s "$S" "$TMP/repo.tgz" /content/repo.tgz </dev/null >/dev/null && break; sleep 10; done
+        py_run "mkdir -p /content/persian-asr-whistle && if [ -f /content/repo.tgz ]; then tar -xzf /content/repo.tgz -C /content/persian-asr-whistle && rm /content/repo.tgz; fi && echo pushed" 120 ;;
   secrets) # colab upload returns HTTP 500 if the target directory is missing: upload into /content, then move.
         colab upload -s "$S" "$HOME/.config/rclone/rclone.conf" /content/_rclone.conf </dev/null >/dev/null
         if [ -f "$HOME/.mdc.env" ]; then colab upload -s "$S" "$HOME/.mdc.env" /content/_mdc.env </dev/null >/dev/null; fi

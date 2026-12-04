@@ -1,0 +1,436 @@
+{
+ "vocab": 21052,
+ "lm_tokens": 446896,
+ "wikipron_fas_broad": {
+  "licence": "Wiktionary via WikiPron (CC BY-SA; tool Apache-2.0)",
+  "url": "https://github.com/CUNY-CL/wikipron/raw/refs/heads/master/data/scrape/tsv/fas_arab_broad.tsv",
+  "bytes": 266738,
+  "headwords": 9283,
+  "headwords_single_token_after_norm": 9242,
+  "vocab_types_covered": 5349,
+  "vocab_types_covered_pct": 25.41,
+  "vocab_types_covered_zwnj_insensitive": 5418,
+  "vocab_types_covered_zwnj_insensitive_pct": 25.74,
+  "lm_tokens_covered_pct": 71.98,
+  "dev_invocab_tokens_covered_pct": 75.66,
+  "multi_pron_headwords_pct": 9.31,
+  "examples": {
+   "را": [
+    "r aː"
+   ],
+   "به": [
+    "b a",
+    "b i h"
+   ],
+   "است": [
+    "ʔ a s t"
+   ],
+   "می‌کند": [],
+   "کتاب": [
+    "k i t aː b",
+    "k u t t aː b"
+   ],
+   "خانه": [
+    "x aː n a"
+   ],
+   "دوست": [
+    "d oː s t"
+   ],
+   "خیلی": [
+    "x a j l eː"
+   ]
+  },
+  "symbols": [
+   "a",
+   "aː",
+   "b",
+   "d",
+   "dː",
+   "d̪",
+   "d͡ʒ",
+   "e",
+   "eː",
+   "f",
+   "h",
+   "i",
+   "iː",
+   "j",
+   "k",
+   "kʰ",
+   "kʲ",
+   "l",
+   "m",
+   "n",
+   "o",
+   "oː",
+   "p",
+   "q",
+   "r",
+   "s",
+   "sː",
+   "t",
+   "tʰ",
+   "tː",
+   "t̪",
+   "t̪ʰ",
+   "t͡ʃ",
+   "t͡ʃʰ",
+   "u",
+   "uː",
+   "v",
+   "w",
+   "x",
+   "xʷ",
+   "z",
+   "~",
+   "â",
+   "ä",
+   "æ",
+   "æː",
+   "ð",
+   "ŋ",
+   "ɑː",
+   "ɒ",
+   "ɒː",
+   "ɒ́ː",
+   "ɔ",
+   "ɔː",
+   "ə",
+   "ɛ",
+   "ɡ",
+   "ɡʱ",
+   "ɡʷ",
+   "ɢ",
+   "ɣ",
+   "ɪ",
+   "ɴ",
+   "ɹ",
+   "ɾ",
+   "ʃ",
+   "ʃː",
+   "ʊ",
+   "ʒ",
+   "ʔ",
+   "ʕ",
+   "β",
+   "χ",
+   "‿"
+  ]
+ },
+ "wikipron_fas_narrow": {
+  "licence": "Wiktionary via WikiPron (CC BY-SA; tool Apache-2.0)",
+  "url": "https://github.com/CUNY-CL/wikipron/raw/refs/heads/master/data/scrape/tsv/fas_arab_narrow.tsv",
+  "bytes": 1232382,
+  "headwords": 10728,
+  "headwords_single_token_after_norm": 10681,
+  "vocab_types_covered": 5867,
+  "vocab_types_covered_pct": 27.87,
+  "vocab_types_covered_zwnj_insensitive": 5941,
+  "vocab_types_covered_zwnj_insensitive_pct": 28.22,
+  "lm_tokens_covered_pct": 73.82,
+  "dev_invocab_tokens_covered_pct": 77.79,
+  "multi_pron_headwords_pct": 87.99,
+  "examples": {
+   "را": [
+    "r ä",
+    "r ɑː"
+   ],
+   "به": [
+    "b e",
+    "b eʱ"
+   ],
+   "است": [
+    "ʔ ä s",
+    "ʔ ä s t̪"
+   ],
+   "می‌کند": [],
+   "کتاب": [
+    "kʰ i t̪ʰ ɔ́ b",
+    "kʰ i t̪ʰ ɔ́ː b̥"
+   ],
+   "خانه": [
+    "x uː n é",
+    "x ɑː n á"
+   ],
+   "دوست": [
+    "d̪ oː s t̪",
+    "d̪ uː s t̪ʰ"
+   ],
+   "خیلی": [
+    "x á j l eː",
+    "x é j l e"
+   ]
+  },
+  "symbols": [
+   "(",
+   ")",
+   ",",
+   "a",
+   "b",
+   "bʰ",
+   "bː",
+   "b̥",
+   "b̥ː",
+   "d",
+   "dː",
+   "d̪",
+   "d̪ʰ",
+   "d̪ː",
+   "d̪̥",
+   "d̪̥ː",
+   "d̪̪",
+   "d̪̪̥",
+   "d͡ʒ",
+   "d͡ʒʰ",
+   "d͡ʒː",
+   "d͡ʒ̥",
+   "e",
+   "eʱ",
+   "eː",
+   "eːʱ",
+   "e̞",
+   "e̞ʱ",
+   "f",
+   "fː",
+   "h",
+   "hː",
+   "i",
+   "iʱ",
+   "iː",
+   "iːʱ",
+   "i̯",
+   "j",
+   "jʰ",
+   "jː",
+   "k",
+   "kʰ",
+   "kʰʲ",
+   "kʲ",
+   "kʲː",
+   "kː",
+   "l",
+   "lʰ",
+   "lː",
+   "l̥",
+   "l̥ː",
+   "l̪",
+   "m",
+   "mː",
+   "n",
+   "nː",
+   "n̪",
+   "o",
+   "oʱ",
+   "oː",
+   "oːʱ",
+   "o̞",
+   "o̞ʱ",
+   "p",
+   "pʰ",
+   "q",
+   "qʰ",
+   "qː",
+   "r",
+   "s",
+   "sː",
+   "t",
+   "tʰ",
+   "t̪",
+   "t̪ʰ",
+   "t̪ʰː",
+   "t̪ː",
+   "t̪̪ʰ",
+   "t͡ʃ",
+   "t͡ʃʰ",
+   "t͡ʃː",
+   "u",
+   "uʱ",
+   "uː",
+   "uːʱ",
+   "v",
+   "vː",
+   "w",
+   "wː",
+   "x",
+   "xʷ",
+   "xː",
+   "z",
+   "zː",
+   "~",
+   "á",
+   "áʱ",
+   "áː",
+   "â",
+   "ä",
+   "äʱ",
+   "ä́",
+   "æ",
+   "æʰ",
+   "æʱ",
+   "æː",
+   "é",
+   "éʱ",
+   "éː",
+   "éːʱ",
+   "í",
+   "íʱ",
+   "íː",
+   "íːʰ",
+   "íːʱ",
+   "ð",
+   "ó",
+   "óʱ",
+   "óː",
+   "óːʱ"
+  ]
+ },
+ "kaameldict": {
+  "licence": "GPL",
+  "url": "https://huggingface.co/datasets/MahtaFetrat/KaamelDict/resolve/main/KaamelDict.csv",
+  "bytes": 9519631,
+  "headwords": 116609,
+  "headwords_single_token_after_norm": 113425,
+  "vocab_types_covered": 12608,
+  "vocab_types_covered_pct": 59.89,
+  "vocab_types_covered_zwnj_insensitive": 13542,
+  "vocab_types_covered_zwnj_insensitive_pct": 64.33,
+  "lm_tokens_covered_pct": 91.48,
+  "dev_invocab_tokens_covered_pct": 93.76,
+  "multi_pron_headwords_pct": 2.13,
+  "examples": {
+   "را": [
+    "r A"
+   ],
+   "به": [
+    "b e",
+    "b a"
+   ],
+   "است": [
+    "? a s t",
+    "? e s t"
+   ],
+   "می‌کند": [
+    "m i k a n d",
+    "m i k a n a d"
+   ],
+   "کتاب": [
+    "k e t A b"
+   ],
+   "خانه": [
+    "x A n e",
+    "x A n a"
+   ],
+   "دوست": [
+    "d u s t"
+   ],
+   "خیلی": [
+    "x e i l i",
+    "x e y l i"
+   ]
+  },
+  "symbols": [
+   "?",
+   "A",
+   "C",
+   "S",
+   "Z",
+   "a",
+   "b",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "j",
+   "k",
+   "l",
+   "m",
+   "n",
+   "o",
+   "p",
+   "q",
+   "r",
+   "s",
+   "t",
+   "u",
+   "v",
+   "x",
+   "y",
+   "z"
+  ]
+ },
+ "persiang2p_tihu_big": {
+  "licence": "code MIT; data from Tihu-dict (GPL-3)",
+  "url": "https://raw.githubusercontent.com/PasaOpasen/PersianG2P/master/PersianG2p/data/tihudictBIG.json",
+  "bytes": 3889394,
+  "headwords": 47149,
+  "headwords_single_token_after_norm": 47148,
+  "vocab_types_covered": 3085,
+  "vocab_types_covered_pct": 14.65,
+  "vocab_types_covered_zwnj_insensitive": 3677,
+  "vocab_types_covered_zwnj_insensitive_pct": 17.47,
+  "lm_tokens_covered_pct": 68.99,
+  "dev_invocab_tokens_covered_pct": 73.19,
+  "multi_pron_headwords_pct": 0.0,
+  "examples": {
+   "را": [
+    "r A"
+   ],
+   "به": [
+    "b e"
+   ],
+   "است": [
+    "a s t"
+   ],
+   "می‌کند": [
+    "m i k a n a d"
+   ],
+   "کتاب": [
+    "k e t A b"
+   ],
+   "خانه": [
+    "x A n e"
+   ],
+   "دوست": [
+    "d u s t"
+   ],
+   "خیلی": [
+    "x e y l i"
+   ]
+  },
+  "symbols": [
+   "?",
+   "A",
+   "C",
+   "S",
+   "Z",
+   "^",
+   "_",
+   "a",
+   "b",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "j",
+   "k",
+   "l",
+   "m",
+   "n",
+   "o",
+   "p",
+   "q",
+   "r",
+   "s",
+   "t",
+   "u",
+   "v",
+   "x",
+   "y",
+   "z"
+  ]
+ }
+}
