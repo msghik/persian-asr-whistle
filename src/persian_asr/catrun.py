@@ -105,15 +105,19 @@ def ensure_tokenizer(lang: str, train_set: str, tag: str, force_identity: bool =
 
 
 def ensure_lexicon_tokenizer(name: str) -> Path:
-    """Round 2: CAT LexiconTokenizer on DATA/lexicon/<name>/lexicon_lm.txt (scripts/round2/build_lexicons.py).
+    """Round 2: CAT LexiconTokenizer on DATA/lexicon/<name>/lexicon_all.txt (scripts/round2/build_lexicons.py):
+    LM-vocabulary words + dev/test words, so dev targets (validation loss) have no <unk>; the decoding graph still
+    only contains LM-vocabulary words (prep_decoding_graph_materials.py keeps T-words that are in G's vocabulary).
     Units: <s>=0 (CTC blank), <unk>=1, then the phones sorted (sort_units=True; CAT's default iterates a set,
     cat/shared/tokenizer.py:447-451, so unit order would differ between processes). Words not in the lexicon map
     to <unk> (tokenizer.py:478-484)."""
     tok = DATA / "tok" / f"fa_lex_{name}.tknz"
     if tok.exists():
         return tok
-    lex = DATA / "lexicon" / name / "lexicon_lm.txt"
+    lex = DATA / "lexicon" / name / "lexicon_all.txt"
     assert lex.exists(), f"{lex} missing: run scripts/round2/build_lexicons.py"
+    ph = lambda f: {p for l in f.open(encoding="utf-8") for p in l.split()[1:]}
+    assert ph(lex) == ph(lex.with_name("lexicon_lm.txt")), "phone inventory differs between lexicon_all and lexicon_lm"
     tok.parent.mkdir(parents=True, exist_ok=True)
     from cat.shared import tokenizer as tknz
     t = tknz.initialize({"type": "LexiconTokenizer", "option-init": {"lexicon": str(lex), "sort_units": True}})
