@@ -105,7 +105,7 @@ def ensure_tokenizer(lang: str, train_set: str, tag: str, force_identity: bool =
 
 
 def ensure_lexicon_tokenizer(name: str) -> Path:
-    """Round 2: CAT LexiconTokenizer on DATA/lexicon/<name>/lexicon_all.txt (scripts/round2/build_lexicons.py):
+    """Round 2: CAT LexiconTokenizer on DATA/lexicon/<name>/lexicon_all.txt (scripts/round2/build_lexicons.py), see below:
     LM-vocabulary words + dev/test words, so dev targets (validation loss) have no <unk>; the decoding graph still
     only contains LM-vocabulary words (prep_decoding_graph_materials.py keeps T-words that are in G's vocabulary).
     Units: <s>=0 (CTC blank), <unk>=1, then the phones sorted (sort_units=True; CAT's default iterates a set,
@@ -114,11 +114,24 @@ def ensure_lexicon_tokenizer(name: str) -> Path:
     tok = DATA / "tok" / f"fa_lex_{name}.tknz"
     if tok.exists():
         return tok
-    lex = DATA / "lexicon" / name / "lexicon_all.txt"
-    assert lex.exists(), f"{lex} missing: run scripts/round2/build_lexicons.py"
-    ph = lambda f: {p for l in f.open(encoding="utf-8") for p in l.split()[1:]}
-    assert ph(lex) == ph(lex.with_name("lexicon_lm.txt")), "phone inventory differs between lexicon_all and lexicon_lm"
+    src = DATA / "lexicon" / name / "lexicon_all.txt"
+    assert src.exists(), f"{src} missing: run scripts/round2/build_lexicons.py"
+    # The unit inventory is that of the LM-vocabulary lexicon (every training word is an LM word). A dev/test-only
+    # word whose pronunciation uses a phone outside it (2026-12-04: Prof. Ou's hand-fixed آووکادو, بغلیمون in L-G2P
+    # bring a i u æ) is left out of the tokenizer lexicon (-> <unk> in validation targets only), so that no output
+    # unit exists without a single training example. Listed in <tok>.excluded.json; PER references are unaffected.
+    units = {p for l in src.with_name("lexicon_lm.txt").open(encoding="utf-8") for p in l.split()[1:]}
+    keep, excluded = [], {}
+    for l in src.open(encoding="utf-8"):
+        w, *ps = l.split()
+        if set(ps) <= units:
+            keep.append(l)
+        else:
+            excluded[w] = {"pron": " ".join(ps), "phones_outside_lm_inventory": sorted(set(ps) - units)}
     tok.parent.mkdir(parents=True, exist_ok=True)
+    lex = tok.with_suffix(".lexicon.txt")
+    lex.write_text("".join(keep), encoding="utf-8")
+    tok.with_suffix(".excluded.json").write_text(json.dumps(excluded, ensure_ascii=False, indent=1), encoding="utf-8")
     from cat.shared import tokenizer as tknz
     t = tknz.initialize({"type": "LexiconTokenizer", "option-init": {"lexicon": str(lex), "sort_units": True}})
     tknz.save(t, str(tok))

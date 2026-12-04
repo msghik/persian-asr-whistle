@@ -122,6 +122,7 @@ def main() -> None:
         info = {"file": str(t), "type": type(tk).__name__, "vocab_size": tk.vocab_size}
         if k.startswith("lex"):
             info["units"] = [u for u, _ in sorted(tk._units.items(), key=lambda x: x[1])]
+            info["excluded_from_tokenizer_lexicon"] = json.loads(t.with_suffix(".excluded.json").read_text(encoding="utf-8"))
         res["tokenizers"][k] = info
     flat = DATA / "lm" / "fa_flat0" / "flat0.arpa"
     flat.parent.mkdir(parents=True, exist_ok=True)
