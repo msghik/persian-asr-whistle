@@ -108,6 +108,64 @@ def make_s2_init(src_ckpt: str | os.PathLike, out_ckpt: str | os.PathLike, vocab
     return report
 
 
+def make_p1_init(src_ckpt: str | os.PathLike, whistle_units: dict[str, int], new_units: dict[str, int],
+                 out_ckpt: str | os.PathLike, seed: int) -> dict:
+    """Write an `init_model` checkpoint for P1 (Whistle-small + Persian phoneme CTC with added units).
+
+    Same semantics as CAT's own crosslingual phoneme fine-tuning tool
+    (egs/cv-lang10/local/tools/unpack_mulingual_param.py, "flatphone" mode, CAT @2340970f04):
+    the new classifier has one row per Persian unit (`new_units`, CAT LexiconTokenizer._units: unit -> index);
+    a unit that exists in Whistle-small's inventory (`whistle_units`, matched by exact unit string, lines 118-131)
+    gets that Whistle row (weight + bias, lines 51-56); a unit that does not exist gets a NEW row from
+    torch.nn.Linear's default init (lines 49-64). Differences from the CAT tool, both deliberate:
+    - CAT indexes the uncovered units with -1, i.e. first copies Whistle's LAST row, and only re-initialises them
+      when the new inventory is not larger than 75 (line 58); here they are always newly initialised;
+    - the random rows come from a dedicated seeded generator (reproducible), like make_s2_init.
+    All other (encoder) tensors are kept bit-identical. Returns (and writes next to the file) a JSON report.
+    """
+    ck = load_cat_checkpoint(src_ckpt)
+    sd = ck["model"]
+    w_key, b_key = CLASSIFIER_KEYS
+    W, b = sd[w_key], sd[b_key]
+    assert W.shape[0] == len(whistle_units), (W.shape, len(whistle_units))
+    order = sorted(new_units.items(), key=lambda x: x[1])
+    assert [i for _, i in order] == list(range(len(order))), "new unit indices must be 0..V-1"
+    g_state = torch.random.get_rng_state()
+    try:
+        torch.manual_seed(seed)
+        fresh = torch.nn.Linear(W.shape[1], len(order))
+    finally:
+        torch.random.set_rng_state(g_state)
+    newW = fresh.weight.detach().clone()
+    newb = fresh.bias.detach().clone()
+    loaded, added = {}, []
+    for u, i in order:
+        if u in whistle_units:
+            j = whistle_units[u]
+            newW[i] = W[j]
+            newb[i] = b[j]
+            loaded[u] = {"new_row": i, "whistle_row": j}
+        else:
+            added.append({"unit": u, "new_row": i, "codepoints": " ".join(f"U+{ord(c):04X}" for c in u)})
+    new_sd = OrderedDict(sd)
+    new_sd[w_key], new_sd[b_key] = newW, newb
+    Path(out_ckpt).parent.mkdir(parents=True, exist_ok=True)
+    torch.save({"model": new_sd}, out_ckpt)
+    kept = [k for k in sd if k not in CLASSIFIER_KEYS]
+    report = {
+        "source": str(src_ckpt), "output": str(out_ckpt),
+        "encoder_loaded_from_whistle": {"n_tensors": len(kept), "n_params": int(sum(sd[k].numel() for k in kept))},
+        "classifier": {"whistle_shape": list(W.shape), "new_shape": list(newW.shape),
+                       "rows_loaded_from_whistle": len(loaded), "rows_added_random": len(added)},
+        "loaded_units": loaded, "added_units": added,
+        "added_row_init": "torch.nn.Linear default (kaiming_uniform a=sqrt(5); bias U(-1/sqrt(512), 1/sqrt(512))), seed=%d" % seed,
+        "reference": "CAT egs/cv-lang10/local/tools/unpack_mulingual_param.py (flatphone), see docstring",
+        "optimizer_state": "not loaded (init_model only loads model weights)",
+    }
+    Path(str(out_ckpt) + ".json").write_text(json.dumps(report, indent=2, ensure_ascii=False))
+    return report
+
+
 def load_encoder_for_inference(ckpt_path: str | os.PathLike, num_classes: int | None = None,
                                device: str = "cpu") -> torch.nn.Module:
     ck = load_cat_checkpoint(ckpt_path)

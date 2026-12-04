@@ -76,14 +76,16 @@ def n_lines(p: Path) -> int:
         return sum(1 for _ in f)
 
 
-def ensure_tokenizer(lang: str, train_set: str, tag: str) -> Path:
-    """SentencePiece BPE-500 on the training transcripts (ids stripped), CAT's tokenizer API."""
+def ensure_tokenizer(lang: str, train_set: str, tag: str, force_identity: bool = False) -> Path:
+    """SentencePiece BPE-500 on the training transcripts (ids stripped), CAT's tokenizer API.
+    force_identity (round 2, D7: S2 rerun at 1h/10h): skip the legacy nmt_nfkc tokenizer even if it exists and
+    use/train the "_id" (normalization_rule_name=identity, ZWNJ-keeping) one, same settings as fa_full_bpe500_id."""
     # SentencePiece's default normalization (nmt_nfkc) turns ZWNJ into a space, so a model trained with it can
     # never output ZWNJ (verified 2026-11-25 on the fa 1h/10h tokenizers). Persian tokenizers created from now
     # on use normalization_rule_name=identity (text is already normalized by normalize_fa) and carry an "_id"
     # suffix; existing tokenizers (fa 1h/10h, pl 1h) are kept so S1/S2 at those sizes stay identical.
     legacy = DATA / "tok" / f"{lang}_{tag}_bpe{BPE_SIZE}.tknz"
-    if legacy.exists():
+    if legacy.exists() and not force_identity:
         return legacy
     identity = lang == "fa"
     tok = DATA / "tok" / f"{lang}_{tag}_bpe{BPE_SIZE}{'_id' if identity else ''}.tknz"
@@ -102,6 +104,23 @@ def ensure_tokenizer(lang: str, train_set: str, tag: str) -> Path:
     return tok
 
 
+def ensure_lexicon_tokenizer(name: str) -> Path:
+    """Round 2: CAT LexiconTokenizer on DATA/lexicon/<name>/lexicon_lm.txt (scripts/round2/build_lexicons.py).
+    Units: <s>=0 (CTC blank), <unk>=1, then the phones sorted (sort_units=True; CAT's default iterates a set,
+    cat/shared/tokenizer.py:447-451, so unit order would differ between processes). Words not in the lexicon map
+    to <unk> (tokenizer.py:478-484)."""
+    tok = DATA / "tok" / f"fa_lex_{name}.tknz"
+    if tok.exists():
+        return tok
+    lex = DATA / "lexicon" / name / "lexicon_lm.txt"
+    assert lex.exists(), f"{lex} missing: run scripts/round2/build_lexicons.py"
+    tok.parent.mkdir(parents=True, exist_ok=True)
+    from cat.shared import tokenizer as tknz
+    t = tknz.initialize({"type": "LexiconTokenizer", "option-init": {"lexicon": str(lex), "sort_units": True}})
+    tknz.save(t, str(tok))
+    return tok
+
+
 def write_exp(run_id: str, lang: str, system: str, train_set: str, dev_set: str, tok: Path,
               seed: int, check_freq: int, init_model: Path | None, scheduler: dict, micro_batch: int) -> Path:
     exp = DATA / "exp" / run_id
@@ -109,10 +128,11 @@ def write_exp(run_id: str, lang: str, system: str, train_set: str, dev_set: str,
     assert EFFECTIVE_BATCH % micro_batch == 0, (EFFECTIVE_BATCH, micro_batch)
     fold = EFFECTIVE_BATCH // micro_batch
     from cat.shared import tokenizer as tknz
-    vocab = tknz.load(str(tok)).vocab_size
+    t = tknz.load(str(tok))
+    vocab = t.vocab_size
     hyper = {
         "data": {"train": f"{lang}_{train_set}", "dev": f"{lang}_{dev_set}", "filter": "10:2000"},
-        "tokenizer": {"type": "SentencePieceTokenizer", "|V|": vocab, "file": str(tok)},
+        "tokenizer": {"type": type(t).__name__, "|V|": vocab, "file": str(tok)},
         "env": {"CUDA_VISIBLE_DEVICES": "0"},
         "train": {"bin": "cat.ctc.train",
                   "option": {"amp": True, "batch_size": micro_batch, "grad_accum_fold": fold,

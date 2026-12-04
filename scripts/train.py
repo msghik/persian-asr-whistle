@@ -35,8 +35,12 @@ def make_sanity_set(lang: str, n: int = 50) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--system", choices=["S1", "S1mono", "S2", "PL"], required=True,
-                    help="S1mono = S1 with CAT's own from-scratch recipe schedule (catrun.MONO_RECIPE)")
+    ap.add_argument("--system", choices=["S1", "S1mono", "S2", "PL", "S2r", "P1", "P0"], required=True,
+                    help="S1mono = S1 with CAT's own from-scratch recipe schedule (catrun.MONO_RECIPE). Round 2: "
+                         "S2r = S2 with a ZWNJ-keeping (_id) BPE-500 tokenizer at every size (D7); "
+                         "P1 = Whistle-small + phoneme CTC with added units (whistle.make_p1_init); "
+                         "P0 = phoneme CTC from scratch with CAT's from-scratch schedule (D8, = S1mono's)")
+    ap.add_argument("--lexicon", choices=["lg2p", "lvow"], help="P1/P0: lexicon (DATA/lexicon/<name>)")
     ap.add_argument("--lang", choices=["fa", "pl"], required=True)
     ap.add_argument("--size", choices=["10m", "1h", "10h", "full"], required=True)
     ap.add_argument("--seed", type=int, default=0)
@@ -44,10 +48,16 @@ def main() -> None:
     a = ap.parse_args()
 
     train_set = f"train_{a.size}"
-    tok = catrun.ensure_tokenizer(a.lang, train_set, a.size)  # same tokenizer for S1/S2 at this size
+    phoneme = a.system in ("P1", "P0")
+    if phoneme:
+        assert a.lang == "fa" and a.lexicon, "P1/P0 need --lang fa --lexicon"
+        tok = catrun.ensure_lexicon_tokenizer(a.lexicon)
+    else:
+        # same tokenizer for S1/S2 at this size; S2r forces the ZWNJ-keeping _id tokenizer (D7)
+        tok = catrun.ensure_tokenizer(a.lang, train_set, a.size, force_identity=a.system == "S2r")
     scheduler = json.loads(json.dumps(catrun.SCHEDULER))
     micro = catrun.MICRO_BATCH
-    if a.system == "S1mono":
+    if a.system in ("S1mono", "P0"):
         r = catrun.MONO_RECIPE[a.size]  # KeyError for sizes CAT has no from-scratch recipe for
         scheduler["optimizer"]["kwargs"]["lr"] = r["lr"]
         scheduler["kwargs"]["min_step"] = catrun.MONO_MIN_STEP
@@ -60,23 +70,30 @@ def main() -> None:
         catrun.EFFECTIVE_BATCH = 16
     else:
         dev_set = "dev_1h"
-        run_id = f"{a.lang}_{a.system}_{a.size}_bpe{catrun.BPE_SIZE}_s{a.seed}"
+        run_id = (f"{a.lang}_{a.system}-{a.lexicon}_{a.size}_s{a.seed}" if phoneme
+                  else f"{a.lang}_{a.system}_{a.size}_bpe{catrun.BPE_SIZE}{'_id' if a.system == 'S2r' else ''}_s{a.seed}")
         cap = catrun.STEP_CAP[a.size]
         check_freq = catrun.steps_per_epoch(catrun.n_lines(catrun.DATA / "prep" / a.lang / train_set / "text"))
     catrun.ensure_workspace()
 
     init = None
-    if a.system in ("S2", "PL"):
+    if a.system in ("S2", "PL", "S2r"):
         init = catrun.DATA / "init" / f"whistle-small_{tok.stem}_s{a.seed}.pt"
         if not init.exists():
             from cat.shared import tokenizer as tknz
             whistle.make_s2_init(catrun.WHISTLE_SMALL, init, tknz.load(str(tok)).vocab_size, seed=a.seed)
+    elif a.system == "P1":
+        init = catrun.DATA / "init" / f"whistle-small_{tok.stem}_s{a.seed}.pt"
+        if not init.exists():
+            from cat.shared import tokenizer as tknz
+            mul = tknz.load(str(catrun.WHISTLE_SMALL.parent / "tokenizer_mul10.tknz"))
+            whistle.make_p1_init(catrun.WHISTLE_SMALL, mul._units, tknz.load(str(tok))._units, init, seed=a.seed)
     exp = catrun.DATA / "exp" / run_id
     if not (exp / "hyper-p.json").exists():
         catrun.write_exp(run_id, a.lang, a.system, train_set, dev_set, tok, a.seed, check_freq, init, scheduler, micro)
     info_f = exp / "run_info.json"
     info = json.loads(info_f.read_text()) if info_f.exists() else {
-        "run_id": run_id, "system": a.system, "lang": a.lang, "size": a.size, "seed": a.seed,
+        "run_id": run_id, "system": a.system, "lang": a.lang, "size": a.size, "seed": a.seed, "lexicon": a.lexicon,
         "train_set": train_set, "dev_set": dev_set, "tokenizer": str(tok), "init_model": str(init) if init else None,
         "effective_batch": catrun.EFFECTIVE_BATCH, "micro_batch": micro, "check_freq": check_freq,
         "step_cap": cap, "scheduler": scheduler, "env": catrun.env_info(), "segments": []}

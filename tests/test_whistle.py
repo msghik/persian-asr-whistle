@@ -62,3 +62,26 @@ def test_real_whistle_small_loads(whistle_small_dir):
     n = sum(p.numel() for p in m.parameters())
     assert abs(n / 1e6 - 90.01) < 0.05  # 90.011673 M verified 2026-11-24
     assert m.classifier.weight.shape == (75, 512)
+
+
+def test_make_p1_init_maps_rows_by_unit(tmp_path):
+    import torch
+    from collections import OrderedDict
+    from persian_asr import whistle
+    w_key, b_key = whistle.CLASSIFIER_KEYS
+    W = torch.arange(4 * 3, dtype=torch.float32).reshape(4, 3)
+    sd = OrderedDict([("module.encoder.x", torch.ones(2)), (w_key, W), (b_key, torch.arange(4.0))])
+    src = tmp_path / "src.pt"
+    torch.save({"model": sd}, src)
+    whistle_units = {"<s>": 0, "<unk>": 1, "a": 2, "b": 3}
+    new_units = {"<s>": 0, "<unk>": 1, "b": 2, "pʰ": 3}
+    rep = whistle.make_p1_init(src, whistle_units, new_units, tmp_path / "out.pt", seed=0)
+    out = torch.load(tmp_path / "out.pt")["model"]
+    assert torch.equal(out[w_key][2], W[3]) and out[b_key][2] == 3.0          # "b" row copied from Whistle row 3
+    assert torch.equal(out[w_key][0], W[0]) and torch.equal(out[w_key][1], W[1])
+    assert not torch.equal(out[w_key][3], W[3]) and rep["added_units"][0]["unit"] == "pʰ"
+    assert rep["classifier"] == {"whistle_shape": [4, 3], "new_shape": [4, 3], "rows_loaded_from_whistle": 3,
+                                 "rows_added_random": 1}
+    assert torch.equal(out["module.encoder.x"], torch.ones(2))
+    rep2 = whistle.make_p1_init(src, whistle_units, new_units, tmp_path / "out2.pt", seed=0)
+    assert torch.equal(torch.load(tmp_path / "out2.pt")["model"][w_key], out[w_key])  # seeded

@@ -1,0 +1,186 @@
+{
+ "words_total": 29762,
+ "lm_vocab": 21052,
+ "dev_test_types": 19055,
+ "dev_test_oov_types": 8710,
+ "latin_words": 75,
+ "latin_examples": [
+  "a",
+  "alice",
+  "amir",
+  "auburn",
+  "avalon",
+  "b",
+  "boondocks",
+  "c",
+  "cattail",
+  "cbs",
+  "charles",
+  "chartered",
+  "church",
+  "cia",
+  "dq",
+  "fbi",
+  "forest",
+  "games",
+  "gen",
+  "gullah",
+  "h",
+  "hand",
+  "hill",
+  "hutton",
+  "i",
+  "ida",
+  "in",
+  "indios",
+  "inner",
+  "k"
+ ],
+ "digit_words": 0,
+ "digit_examples": [],
+ "other_script_words": 3,
+ "other_examples": [
+  "⁧توتی",
+  "⁩در",
+  "⁩دیشب"
+ ],
+ "g2p_keys": 29185,
+ "empty_output": 74,
+ "empty_examples": [
+  "a",
+  "alice",
+  "amir",
+  "auburn",
+  "avalon",
+  "b",
+  "boondocks",
+  "c",
+  "cattail",
+  "cbs",
+  "charles",
+  "chartered",
+  "church",
+  "cia",
+  "dq",
+  "fbi",
+  "forest",
+  "games",
+  "gen",
+  "gullah",
+  "h",
+  "hand",
+  "hill",
+  "hutton",
+  "i",
+  "ida",
+  "in",
+  "indios",
+  "inner",
+  "k"
+ ],
+ "top1_symbols": [
+  [
+   "ɒ",
+   24885
+  ],
+  [
+   "j",
+   19498
+  ],
+  [
+   "ɾ",
+   13321
+  ],
+  [
+   "n",
+   12889
+  ],
+  [
+   "d",
+   11319
+  ],
+  [
+   "h",
+   10913
+  ],
+  [
+   "m",
+   10501
+  ],
+  [
+   "t",
+   9964
+  ],
+  [
+   "o",
+   9303
+  ],
+  [
+   "s",
+   6438
+  ],
+  [
+   "b",
+   6166
+  ],
+  [
+   "ʃ",
+   6041
+  ],
+  [
+   "z",
+   5545
+  ],
+  [
+   "l",
+   4702
+  ],
+  [
+   "k",
+   3816
+  ],
+  [
+   "ʔ",
+   3363
+  ],
+  [
+   "g",
+   2975
+  ],
+  [
+   "x",
+   2706
+  ],
+  [
+   "f",
+   2670
+  ],
+  [
+   "ɣ",
+   2462
+  ],
+  [
+   "p",
+   2276
+  ],
+  [
+   "e",
+   884
+  ],
+  [
+   "ʒ",
+   205
+  ],
+  [
+   "aː",
+   1
+  ],
+  [
+   "u",
+   1
+  ]
+ ],
+ "top1_nonipa_words": 0,
+ "top1_nonipa_examples": [],
+ "nonipa_fixed_by_nbest": 0
+}

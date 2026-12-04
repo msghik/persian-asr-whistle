@@ -26,7 +26,7 @@ print("__EXIT__", p.returncode, flush=True)
 PY
   local tries=${RETRY:-1} k
   for ((k = 1; k <= tries; k++)); do
-    colab exec -s "$S" --timeout "${2:-600}" -f "$TMP/job.py" </dev/null 2>&1 | tee "$TMP/out" | grep -v '^[│╭╰ ]' || true
+    colab exec -s "$S" --timeout "${2:-600}" -f "$TMP/job.py" </dev/null 2>&1 | tee "$TMP/out" | grep -v '^[│╭╰]' || true
     if grep -q '__EXIT__' "$TMP/out"; then break; fi
     # `colab exec` sometimes loses its websocket ("Connection was lost.") even on short calls (2026-12-04).
     echo "[cx] no exit marker (attempt $k/$tries)$(grep -q 'Connection was lost' "$TMP/out" && echo ': connection lost')" >&2
