@@ -20,9 +20,10 @@ mkdir -p /content/logs "$DATA/exp/$RUN"
 echo "RUNNING $(date +%FT%T)" > "$ST"
 case "$RUN" in fa_*_*_*|bench_fa_*) ;; *) echo "FAILED bad run id" > "$ST"; exit 2;; esac
 
-sync_run() {
+sync_run() {  # $1=final: also upload train.log (while training it grows during the upload -> "md5 hashes differ")
+  local x=(--exclude "check/**" --exclude "**/lat/**"); [ "${1:-}" = final ] || x+=(--exclude "/train.log")
   rclone sync "$DATA/exp/$RUN/check" "$REMOTE/exp/$RUN/check" --min-age 60s --transfers 4 -q || echo "[sync] check/ failed rc=$?"
-  rclone copy "$DATA/exp/$RUN" "$REMOTE/exp/$RUN" --exclude "check/**" --exclude "**/lat/**" --transfers 8 -q || echo "[sync] copy failed rc=$?"
+  rclone copy "$DATA/exp/$RUN" "$REMOTE/exp/$RUN" "${x[@]}" --transfers 8 -q || echo "[sync] copy failed rc=$?"
   echo "[sync] $(date +%T) done"
 }
 
@@ -51,7 +52,7 @@ if [ $rc -eq 0 ] && [[ "$RUN" != bench_* ]]; then
   python3 scripts/round2/decode_r2.py --run-id "$RUN" --stage logprobs; rc=$?
 fi
 kill $SYNC_PID 2>/dev/null; wait $SYNC_PID 2>/dev/null
-sync_run
+sync_run final
 # final check/ sync without the age filter, so the last checkpoint and best-3.pt are on Drive
 rclone sync "$DATA/exp/$RUN/check" "$REMOTE/exp/$RUN/check" --transfers 4 -q
 nvidia-smi --query-gpu=name,memory.used --format=csv,noheader || true
