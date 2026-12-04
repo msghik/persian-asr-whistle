@@ -45,7 +45,8 @@ echo "[setup] python deps + CAT ready in $(( $(date +%s) - t0 )) s"
 # Restore from Drive (rclone copy never deletes on either side)
 SPECS=("$@")
 [ ${#SPECS[@]} -gt 0 ] || SPECS=(prep lm tok exp pretrained smoke cat_ws repo_results init)
-for s in "${SPECS[@]}"; do
+[ "${SPECS[0]}" = none ] && SPECS=()   # GPU jobs: gpu_job.sh restores only what the run needs
+for s in "${SPECS[@]+"${SPECS[@]}"}"; do
   rclone copy "$REMOTE/$s" "$DATA/$s" --transfers 16 --checkers 32 \
     --exclude "**/decode/*/fst_*/lat/**" --exclude "exp/*/check/checkpoint.*"
 done
