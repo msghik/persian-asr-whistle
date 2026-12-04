@@ -1,0 +1,52 @@
+OK   prep/fa/train_10m/text: 169 utts (expected 169)
+OK   prep/fa/train_1h/text: 1005 utts (expected 1005)
+OK   prep/fa/train_10h/text: 10080 utts (expected 10080)
+OK   prep/fa/train_full/text: 78005 utts (expected 78005)
+OK   prep/fa/dev/text: 10755 utts (expected 10755)
+OK   prep/fa/test/text: 10755 utts (expected 10755)
+OK   lm/fa_clean/lm_train.text: 78005 lines (expected 78005)
+OK   lm/fa_clean/word_list: 21052 entries (expected 21052)
+OK   distinct words in lm_train.text: 21052 (expected 21052)
+OK   word_list == set of LM-text words
+OK   fa_S1_1h_bpe500_s0: best-3.pt + run_info.json
+OK   fa_S1_1h_bpe500_s0 dev greedy: recomputed WER/CER 98.64/94.24 vs results.csv 98.64/94.24; 10755 hyps
+OK   fa_S1_1h_bpe500_s0 dev lm: recomputed WER/CER 98.47/93.51 vs results.csv 98.47/93.51; 10755 hyps
+OK   fa_S1_1h_bpe500_s0 test greedy: recomputed WER/CER 99.23/94.69 vs results.csv 99.23/94.69; 10755 hyps
+OK   fa_S1_1h_bpe500_s0 test lm: recomputed WER/CER 99.25/94.08 vs results.csv 99.25/94.08; 10755 hyps
+OK   fa_S2_1h_bpe500_s0: best-3.pt + run_info.json
+OK   fa_S2_1h_bpe500_s0 dev greedy: recomputed WER/CER 71.80/28.76 vs results.csv 71.8/28.76; 10755 hyps
+OK   fa_S2_1h_bpe500_s0 dev lm: recomputed WER/CER 53.92/30.32 vs results.csv 53.92/30.32; 10755 hyps
+OK   fa_S2_1h_bpe500_s0 test greedy: recomputed WER/CER 76.42/32.03 vs results.csv 76.42/32.03; 10755 hyps
+OK   fa_S2_1h_bpe500_s0 test lm: recomputed WER/CER 61.80/35.56 vs results.csv 61.8/35.56; 10755 hyps
+OK   fa_S1_10h_bpe500_s0: best-3.pt + run_info.json
+OK   fa_S1_10h_bpe500_s0 dev greedy: recomputed WER/CER 86.01/52.87 vs results.csv 86.01/52.87; 10755 hyps
+OK   fa_S1_10h_bpe500_s0 dev lm: recomputed WER/CER 77.71/58.20 vs results.csv 77.71/58.2; 10755 hyps
+OK   fa_S1_10h_bpe500_s0 test greedy: recomputed WER/CER 89.55/56.75 vs results.csv 89.55/56.75; 10755 hyps
+OK   fa_S1_10h_bpe500_s0 test lm: recomputed WER/CER 83.26/63.28 vs results.csv 83.26/63.28; 10755 hyps
+OK   fa_S2_10h_bpe500_s0: best-3.pt + run_info.json
+OK   fa_S2_10h_bpe500_s0 dev greedy: recomputed WER/CER 43.11/12.43 vs results.csv 43.11/12.43; 10755 hyps
+OK   fa_S2_10h_bpe500_s0 dev lm: recomputed WER/CER 29.21/11.91 vs results.csv 29.21/11.91; 10755 hyps
+OK   fa_S2_10h_bpe500_s0 test greedy: recomputed WER/CER 50.56/15.80 vs results.csv 50.56/15.8; 10755 hyps
+OK   fa_S2_10h_bpe500_s0 test lm: recomputed WER/CER 38.85/16.86 vs results.csv 38.85/16.86; 10755 hyps
+OK   fa_S1_full_bpe500_s0: best-3.pt + run_info.json
+OK   fa_S1_full_bpe500_s0 dev greedy: recomputed WER/CER 53.02/23.02 vs results.csv 53.02/23.02; 10755 hyps
+OK   fa_S1_full_bpe500_s0 dev lm: recomputed WER/CER 40.90/22.33 vs results.csv 40.9/22.33; 10755 hyps
+OK   fa_S1_full_bpe500_s0 test greedy: recomputed WER/CER 63.77/29.14 vs results.csv 63.77/29.14; 10755 hyps
+OK   fa_S1_full_bpe500_s0 test lm: recomputed WER/CER 52.73/30.20 vs results.csv 52.73/30.2; 10755 hyps
+OK   fa_S2_full_bpe500_s0: best-3.pt + run_info.json
+OK   fa_S2_full_bpe500_s0 dev greedy: recomputed WER/CER 25.32/7.43 vs results.csv 25.32/7.43; 10755 hyps
+OK   fa_S2_full_bpe500_s0 dev lm: recomputed WER/CER 22.68/8.48 vs results.csv 22.68/8.48; 10755 hyps
+OK   fa_S2_full_bpe500_s0 test greedy: recomputed WER/CER 34.97/11.05 vs results.csv 34.97/11.05; 10755 hyps
+OK   fa_S2_full_bpe500_s0 test lm: recomputed WER/CER 32.18/13.09 vs results.csv 32.18/13.09; 10755 hyps
+OK   fa_S1mono_1h_bpe500_s0: best-3.pt + run_info.json
+OK   fa_S1mono_1h_bpe500_s0 dev greedy: recomputed WER/CER 98.67/94.18 vs results.csv 98.67/94.18; 10755 hyps
+OK   fa_S1mono_1h_bpe500_s0 dev lm: recomputed WER/CER 98.45/93.46 vs results.csv 98.45/93.46; 10755 hyps
+OK   fa_S1mono_1h_bpe500_s0 test greedy: recomputed WER/CER 99.24/94.67 vs results.csv 99.24/94.67; 10755 hyps
+OK   fa_S1mono_1h_bpe500_s0 test lm: recomputed WER/CER 99.24/94.05 vs results.csv 99.24/94.05; 10755 hyps
+OK   fa_S1mono_10h_bpe500_s0: best-3.pt + run_info.json
+OK   fa_S1mono_10h_bpe500_s0 dev greedy: recomputed WER/CER 86.67/55.54 vs results.csv 86.67/55.54; 10755 hyps
+OK   fa_S1mono_10h_bpe500_s0 dev lm: recomputed WER/CER 80.03/59.63 vs results.csv 80.03/59.63; 10755 hyps
+OK   fa_S1mono_10h_bpe500_s0 test greedy: recomputed WER/CER 90.06/59.41 vs results.csv 90.06/59.41; 10755 hyps
+OK   fa_S1mono_10h_bpe500_s0 test lm: recomputed WER/CER 84.90/64.18 vs results.csv 84.9/64.18; 10755 hyps
+
+0 failed checks

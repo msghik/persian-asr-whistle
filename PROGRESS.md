@@ -1,5 +1,32 @@
 # PROGRESS
 
+## Round 2 (from 2026-12-04): phoneme baseline P1 (+ S2 rerun, P0) on Google Colab via the Colab CLI
+
+Brief: the user's round-2 instructions (2026-12-04) and Prof. Ou's doc `docs/lang_process_eng.md` (+ `docs/波斯语字母表.jpg`,
+received by email). Code branch `round2` (from `worktree-server-pipeline` @f254e12; `main` does not contain round 1).
+Rule unchanged: no number is reported unless a run produced it.
+
+### Where things run
+- VPS (CPU-only): code, git, driving Colab. All real work on Colab runtimes (CPU high-mem for data/LM/graphs/scoring,
+  GPU only for training and log-prob computation). Persistent storage: `gdrive:persian_asr` (rclone).
+- Colab CLI 0.8.0 (`uv tool install google-colab-cli --with keyrings.alt`; the token is kept by keyrings.alt's
+  plaintext file backend, since the VPS has no OS keyring).
+- **`colab ssh` returns HTTP 403** on this account (runtime proxy refuses SSH), so jobs are driven with
+  `colab exec` through `scripts/colab/cx.sh` (run / detached bg job with log + pid / tail / push / secrets / wipe).
+- **`colab upload` returns HTTP 500 if the target directory does not exist**: cx.sh uploads into /content and moves.
+- Colab CPU high-mem runtime (measured 2026-12-04): 8 vCPU, 50 GB RAM, 226 GB disk, Ubuntu 24.04, Python 3.13,
+  torch 2.14.1 preinstalled (same torch as round 1; system Python used, no venv). Cost 0.26 units/h.
+- KenLM's Python module does not build on Python 3.13 from master.zip (pre-generated Cython source uses the removed
+  `_PyGen_SetStopIterationValue`); `vm_setup.sh` regenerates `kenlm.cpp` with a current Cython first.
+- Compute units at start: **738.96** (2026-12-04).
+
+### LanguageNet Persian G2P: two artifacts
+- `Iranian_Persian/Iranian_Persian_orthography_fst.txt` (the folder Prof. Ou linked) is a hand-written 1-state map
+  with unweighted alternatives (و -> v/uː/o/oː, ی -> j/i/ɒː/eː). Most of its letter arcs use Arabic *presentation
+  forms* (e.g. ﺝ U+FE9D, not ج U+062C) and ر has no arc, so it cannot transcribe normal text.
+- `models/persian_2_2_2.fst.gz` is the trained Phonetisaurus model. Step 0 tests which one reproduces the student's
+  labels in section 2 of Prof. Ou's doc.
+
 Deadline: short results report to Prof. Zhijian Ou around **2026-12-10**.
 Rule: no number is reported unless a run produced it; failed runs are reported as failed.
 

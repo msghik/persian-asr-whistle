@@ -1,0 +1,640 @@
+{
+ "inputs": {
+  "train_full_utts": 78005,
+  "dev_utts": 10755,
+  "test_utts": 10755,
+  "lm_lines": 78005
+ },
+ "zwnj_train": {
+  "utterances": 78005,
+  "utterances_with_zwnj": 22221,
+  "utterances_with_zwnj_pct": 28.49,
+  "tokens": 446896,
+  "tokens_with_zwnj": 27802,
+  "tokens_with_zwnj_pct": 6.22,
+  "zwnj_chars": 28045,
+  "zwnj_per_1000_nonspace_chars": 15.83,
+  "types": 21052,
+  "types_with_zwnj": 4448,
+  "types_with_zwnj_pct": 21.13
+ },
+ "zwnj_dev": {
+  "utterances": 10755,
+  "utterances_with_zwnj": 2489,
+  "utterances_with_zwnj_pct": 23.14,
+  "tokens": 62405,
+  "tokens_with_zwnj": 3236,
+  "tokens_with_zwnj_pct": 5.19,
+  "zwnj_chars": 3264,
+  "zwnj_per_1000_nonspace_chars": 13.16,
+  "types": 12283,
+  "types_with_zwnj": 1735,
+  "types_with_zwnj_pct": 14.13
+ },
+ "zwnj_test": {
+  "utterances": 10755,
+  "utterances_with_zwnj": 2210,
+  "utterances_with_zwnj_pct": 20.55,
+  "tokens": 73606,
+  "tokens_with_zwnj": 3015,
+  "tokens_with_zwnj_pct": 4.1,
+  "zwnj_chars": 3064,
+  "zwnj_per_1000_nonspace_chars": 10.61,
+  "types": 13265,
+  "types_with_zwnj": 1636,
+  "types_with_zwnj_pct": 12.33
+ },
+ "variants_train": {
+  "zwnj_word_groups": 4432,
+  "groups_with_2plus_spellings": 800,
+  "groups_with_3_spellings": 103,
+  "groups_zwnj_and_joined": 253,
+  "groups_zwnj_and_space": 650,
+  "groups_joined_and_space_only": 0,
+  "running_tokens": 446896,
+  "tokens_in_variant_groups": 40561,
+  "tokens_in_variant_groups_pct": 9.08,
+  "word_occurrences_in_non_majority_spelling": 4814
+ },
+ "variants_train_top30": [
+  {
+   "key": "آنها",
+   "zwnj_forms": {
+    "آن‌ها": 48
+   },
+   "zwnj": 48,
+   "joined": 1518,
+   "space": 2,
+   "space_forms": {
+    "آن ها": 2
+   },
+   "n_spelling_types": 3,
+   "total": 1568,
+   "tokens_covered": 1570
+  },
+  {
+   "key": "میکند",
+   "zwnj_forms": {
+    "می‌کند": 1072
+   },
+   "zwnj": 1072,
+   "joined": 27,
+   "space": 318,
+   "space_forms": {
+    "می کند": 318
+   },
+   "n_spelling_types": 3,
+   "total": 1417,
+   "tokens_covered": 1735
+  },
+  {
+   "key": "بهمن",
+   "zwnj_forms": {
+    "به‌من": 11
+   },
+   "zwnj": 11,
+   "joined": 6,
+   "space": 821,
+   "space_forms": {
+    "به من": 821
+   },
+   "n_spelling_types": 3,
+   "total": 838,
+   "tokens_covered": 1659
+  },
+  {
+   "key": "میشود",
+   "zwnj_forms": {
+    "می‌شود": 667
+   },
+   "zwnj": 667,
+   "joined": 27,
+   "space": 103,
+   "space_forms": {
+    "می شود": 103
+   },
+   "n_spelling_types": 3,
+   "total": 797,
+   "tokens_covered": 900
+  },
+  {
+   "key": "اینجا",
+   "zwnj_forms": {
+    "این‌جا": 3
+   },
+   "zwnj": 3,
+   "joined": 680,
+   "space": 5,
+   "space_forms": {
+    "این جا": 5
+   },
+   "n_spelling_types": 3,
+   "total": 688,
+   "tokens_covered": 693
+  },
+  {
+   "key": "میخواهم",
+   "zwnj_forms": {
+    "می‌خواهم": 53
+   },
+   "zwnj": 53,
+   "joined": 2,
+   "space": 629,
+   "space_forms": {
+    "می خواهم": 629
+   },
+   "n_spelling_types": 3,
+   "total": 684,
+   "tokens_covered": 1313
+  },
+  {
+   "key": "میتوانم",
+   "zwnj_forms": {
+    "می‌توانم": 77
+   },
+   "zwnj": 77,
+   "joined": 0,
+   "space": 515,
+   "space_forms": {
+    "می توانم": 515
+   },
+   "n_spelling_types": 2,
+   "total": 592,
+   "tokens_covered": 1107
+  },
+  {
+   "key": "میکرد",
+   "zwnj_forms": {
+    "می‌کرد": 547
+   },
+   "zwnj": 547,
+   "joined": 5,
+   "space": 15,
+   "space_forms": {
+    "می کرد": 15
+   },
+   "n_spelling_types": 3,
+   "total": 567,
+   "tokens_covered": 582
+  },
+  {
+   "key": "میتوانید",
+   "zwnj_forms": {
+    "می‌توانید": 9
+   },
+   "zwnj": 9,
+   "joined": 20,
+   "space": 521,
+   "space_forms": {
+    "می توانید": 521
+   },
+   "n_spelling_types": 3,
+   "total": 550,
+   "tokens_covered": 1071
+  },
+  {
+   "key": "آنرا",
+   "zwnj_forms": {
+    "آن‌را": 8
+   },
+   "zwnj": 8,
+   "joined": 39,
+   "space": 461,
+   "space_forms": {
+    "آن را": 461
+   },
+   "n_spelling_types": 3,
+   "total": 508,
+   "tokens_covered": 969
+  },
+  {
+   "key": "میکنند",
+   "zwnj_forms": {
+    "می‌کنند": 363
+   },
+   "zwnj": 363,
+   "joined": 7,
+   "space": 96,
+   "space_forms": {
+    "می کنند": 96
+   },
+   "n_spelling_types": 3,
+   "total": 466,
+   "tokens_covered": 562
+  },
+  {
+   "key": "میکنم",
+   "zwnj_forms": {
+    "می‌کنم": 115
+   },
+   "zwnj": 115,
+   "joined": 5,
+   "space": 301,
+   "space_forms": {
+    "می کنم": 301
+   },
+   "n_spelling_types": 3,
+   "total": 421,
+   "tokens_covered": 722
+  },
+  {
+   "key": "کهبه",
+   "zwnj_forms": {
+    "که‌به": 3
+   },
+   "zwnj": 3,
+   "joined": 0,
+   "space": 370,
+   "space_forms": {
+    "که به": 370
+   },
+   "n_spelling_types": 2,
+   "total": 373,
+   "tokens_covered": 743
+  },
+  {
+   "key": "استکه",
+   "zwnj_forms": {
+    "است‌که": 2
+   },
+   "zwnj": 2,
+   "joined": 0,
+   "space": 348,
+   "space_forms": {
+    "است که": 348
+   },
+   "n_spelling_types": 2,
+   "total": 350,
+   "tokens_covered": 698
+  },
+  {
+   "key": "بهخاطر",
+   "zwnj_forms": {
+    "به‌خاطر": 14
+   },
+   "zwnj": 14,
+   "joined": 0,
+   "space": 321,
+   "space_forms": {
+    "به خاطر": 321
+   },
+   "n_spelling_types": 2,
+   "total": 335,
+   "tokens_covered": 656
+  },
+  {
+   "key": "همهی",
+   "zwnj_forms": {
+    "همه‌ی": 318
+   },
+   "zwnj": 318,
+   "joined": 0,
+   "space": 3,
+   "space_forms": {
+    "همه ی": 3
+   },
+   "n_spelling_types": 2,
+   "total": 321,
+   "tokens_covered": 324
+  },
+  {
+   "key": "میدهد",
+   "zwnj_forms": {
+    "می‌دهد": 241
+   },
+   "zwnj": 241,
+   "joined": 14,
+   "space": 60,
+   "space_forms": {
+    "می دهد": 60
+   },
+   "n_spelling_types": 3,
+   "total": 315,
+   "tokens_covered": 375
+  },
+  {
+   "key": "کردهاست",
+   "zwnj_forms": {
+    "کرده‌است": 3
+   },
+   "zwnj": 3,
+   "joined": 0,
+   "space": 270,
+   "space_forms": {
+    "کرده است": 270
+   },
+   "n_spelling_types": 2,
+   "total": 273,
+   "tokens_covered": 543
+  },
+  {
+   "key": "میکردند",
+   "zwnj_forms": {
+    "می‌کردند": 257
+   },
+   "zwnj": 257,
+   "joined": 3,
+   "space": 3,
+   "space_forms": {
+    "می کردند": 3
+   },
+   "n_spelling_types": 3,
+   "total": 263,
+   "tokens_covered": 266
+  },
+  {
+   "key": "میکنید",
+   "zwnj_forms": {
+    "می‌کنید": 69
+   },
+   "zwnj": 69,
+   "joined": 0,
+   "space": 167,
+   "space_forms": {
+    "می کنید": 167
+   },
+   "n_spelling_types": 2,
+   "total": 236,
+   "tokens_covered": 403
+  },
+  {
+   "key": "حرفهای",
+   "zwnj_forms": {
+    "حرف‌های": 175,
+    "حرفه‌ای": 22
+   },
+   "zwnj": 197,
+   "joined": 0,
+   "space": 12,
+   "space_forms": {
+    "حرفه ای": 1,
+    "حرف های": 11
+   },
+   "n_spelling_types": 2,
+   "total": 209,
+   "tokens_covered": 221
+  },
+  {
+   "key": "میتواند",
+   "zwnj_forms": {
+    "می‌تواند": 156
+   },
+   "zwnj": 156,
+   "joined": 1,
+   "space": 48,
+   "space_forms": {
+    "می تواند": 48
+   },
+   "n_spelling_types": 3,
+   "total": 205,
+   "tokens_covered": 253
+  },
+  {
+   "key": "بهطور",
+   "zwnj_forms": {
+    "به‌طور": 12
+   },
+   "zwnj": 12,
+   "joined": 0,
+   "space": 180,
+   "space_forms": {
+    "به طور": 180
+   },
+   "n_spelling_types": 2,
+   "total": 192,
+   "tokens_covered": 372
+  },
+  {
+   "key": "خانهی",
+   "zwnj_forms": {
+    "خانه‌ی": 184
+   },
+   "zwnj": 184,
+   "joined": 0,
+   "space": 2,
+   "space_forms": {
+    "خانه ی": 2
+   },
+   "n_spelling_types": 2,
+   "total": 186,
+   "tokens_covered": 188
+  },
+  {
+   "key": "میکنی",
+   "zwnj_forms": {
+    "می‌کنی": 47
+   },
+   "zwnj": 47,
+   "joined": 2,
+   "space": 136,
+   "space_forms": {
+    "می کنی": 136
+   },
+   "n_spelling_types": 3,
+   "total": 185,
+   "tokens_covered": 321
+  },
+  {
+   "key": "میرود",
+   "zwnj_forms": {
+    "می‌رود": 88
+   },
+   "zwnj": 88,
+   "joined": 10,
+   "space": 80,
+   "space_forms": {
+    "می رود": 80
+   },
+   "n_spelling_types": 3,
+   "total": 178,
+   "tokens_covered": 258
+  },
+  {
+   "key": "بههم",
+   "zwnj_forms": {
+    "به‌هم": 14
+   },
+   "zwnj": 14,
+   "joined": 0,
+   "space": 159,
+   "space_forms": {
+    "به هم": 159
+   },
+   "n_spelling_types": 2,
+   "total": 173,
+   "tokens_covered": 332
+  },
+  {
+   "key": "آنجا",
+   "zwnj_forms": {
+    "آن‌جا": 2
+   },
+   "zwnj": 2,
+   "joined": 166,
+   "space": 4,
+   "space_forms": {
+    "آن جا": 4
+   },
+   "n_spelling_types": 3,
+   "total": 172,
+   "tokens_covered": 176
+  },
+  {
+   "key": "میزند",
+   "zwnj_forms": {
+    "می‌زند": 140
+   },
+   "zwnj": 140,
+   "joined": 4,
+   "space": 23,
+   "space_forms": {
+    "می زند": 23
+   },
+   "n_spelling_types": 3,
+   "total": 167,
+   "tokens_covered": 190
+  },
+  {
+   "key": "بهعنوان",
+   "zwnj_forms": {
+    "به‌عنوان": 3
+   },
+   "zwnj": 3,
+   "joined": 0,
+   "space": 157,
+   "space_forms": {
+    "به عنوان": 157
+   },
+   "n_spelling_types": 2,
+   "total": 160,
+   "tokens_covered": 317
+  }
+ ],
+ "variants_dev": {
+  "zwnj_word_groups": 1732,
+  "groups_with_2plus_spellings": 328,
+  "groups_with_3_spellings": 51,
+  "groups_zwnj_and_joined": 111,
+  "groups_zwnj_and_space": 268,
+  "groups_joined_and_space_only": 0,
+  "running_tokens": 62405,
+  "tokens_in_variant_groups": 4814,
+  "tokens_in_variant_groups_pct": 7.71,
+  "word_occurrences_in_non_majority_spelling": 762
+ },
+ "d6": {
+  "rules": "see module docstring",
+  "before": {
+   "dev": {
+    "vocab": 21052,
+    "eval_tokens": 62405,
+    "oov_tokens": 4883,
+    "oov_pct": 7.82
+   },
+   "test": {
+    "vocab": 21052,
+    "eval_tokens": 73606,
+    "oov_tokens": 7639,
+    "oov_pct": 10.38
+   }
+  },
+  "after": {
+   "dev": {
+    "vocab": 20964,
+    "eval_tokens": 61239,
+    "oov_tokens": 4894,
+    "oov_pct": 7.99
+   },
+   "test": {
+    "vocab": 20964,
+    "eval_tokens": 72112,
+    "oov_tokens": 7617,
+    "oov_pct": 10.56
+   }
+  },
+  "lm_lines_changed": 7920,
+  "dev_lines_changed": 1385,
+  "lm_tokens_changed_examples": [
+   [
+    "آن‌ها",
+    1517
+   ],
+   [
+    "می‌خواهم",
+    631
+   ],
+   [
+    "می‌توانید",
+    541
+   ],
+   [
+    "می‌توانم",
+    515
+   ],
+   [
+    "می‌کند",
+    345
+   ],
+   [
+    "می‌کنم",
+    306
+   ],
+   [
+    "می‌کنید",
+    167
+   ],
+   [
+    "می‌کنی",
+    138
+   ],
+   [
+    "می‌شود",
+    130
+   ],
+   [
+    "می‌خواهید",
+    118
+   ],
+   [
+    "می‌کنیم",
+    106
+   ],
+   [
+    "می‌کنند",
+    103
+   ],
+   [
+    "می‌کشد",
+    98
+   ],
+   [
+    "می‌رود",
+    90
+   ],
+   [
+    "می‌دهم",
+    80
+   ],
+   [
+    "می‌توانی",
+    77
+   ],
+   [
+    "می‌خورم",
+    77
+   ],
+   [
+    "می‌دهد",
+    74
+   ],
+   [
+    "می‌دانید",
+    63
+   ],
+   [
+    "می‌خواهی",
+    63
+   ]
+  ]
+ }
+}
