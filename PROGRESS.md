@@ -78,6 +78,32 @@ Rule unchanged: no number is reported unless a run produced it.
     - The model behaves almost like a consonant-skeleton transliteration: ی -> j, final silent ه -> h (که -> k h),
       و -> o, ج -> `d z`, چ -> `t ʃ`.
 
+### Step 3 (in progress) — decisions and tools
+- **Kaldi** minimal build on Colab CPU (`scripts/colab/build_kaldi_colab.sh` -> round-1 `build_kaldi_min.sh`):
+  - Built OK in 1,233 s on 8 vCPU; cached on Drive (`cache/ubuntu24.04/kaldi_min.tar.gz`, 109 MB + `cat_latgen.tar.gz`).
+- **Colab exec stability:**
+  - `colab exec` lost its websocket several times while a full-CPU build ran. My guess: the VM's Jupyter server
+    was starved.
+  - Fix in `cx.sh`: background jobs run under `nice -n 10`; idempotent actions retry; a background launch never
+    starts a second copy.
+- **D5 survey** (licences read at the sources 2026-12-04; coverage of the 21,052-word LM vocabulary,
+  `scripts/round2/lvow_coverage.py` -> `results/round2/lvow_coverage.json`):
+
+  | candidate | licence | headwords | vocab types | LM tokens | dev in-vocab tokens |
+  |---|---|---|---|---|---|
+  | KaamelDict (HF MahtaFetrat/KaamelDict) | GPL | 116,609 | 64.33% | 91.48% | 93.76% |
+  | WikiPron fas_arab_narrow (Wiktionary) | CC BY-SA (tool Apache-2.0) | 10,728 | 28.22% | 73.82% | 77.79% |
+  | WikiPron fas_arab_broad | CC BY-SA | 9,283 | 25.74% | 71.98% | 75.66% |
+  | PersianG2P tihudictBIG (PasaOpasen) | code MIT, data Tihu (GPL-3) | 47,149 | 17.47% | 68.99% | 73.19% |
+
+  - Not dictionaries: Homo-GE2PE (MIT code, weights licence not stated), persian-byt5-g2p (GPL-3, trained on
+    KaamelDict), espeak-ng (GPL-3).
+  - WikiPron narrow mixes dialects and readings (خانه -> `x uː n é`) and uses ~150 symbols. KaamelDict has 31 symbols.
+  - **No candidate is both permissive and well covering -> asked the user (deviation from D5). Decision
+    (2026-12-04): KaamelDict for covered words + persian-byt5-g2p for the rest.**
+  - Both are GPL, so the dictionary and the derived L-vow lexicon stay on Drive and never go into git.
+- User approved deleting `gdrive:persian_asr/cache/ubuntu24.04/phonetisaurus_bin.tar.gz` (broken build); deleted.
+
 ### Step 1 — re-score S1/S2 with the D9 metrics (Colab CPU): DONE
 `scripts/round2/rescore_d9.py` -> `results/round2/d9_subword.csv` (restored hypotheses; no retraining or re-decoding).
 - WER and CER equal results.csv. WER with ZWNJ->space equals round 1's ZWNJ-insensitive WER.

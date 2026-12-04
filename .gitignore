@@ -19,3 +19,6 @@ data/
 exp/
 .claude/
 build/
+# GPL dictionaries/lexicons (KaamelDict, L-vow) live on Drive only (PROGRESS.md, D5 decision 2026-12-04)
+lexicon*/
+*KaamelDict*
