@@ -177,6 +177,26 @@ Rule unchanged: no number is reported unless a run produced it.
   - Both are GPL, so the dictionary and the derived L-vow lexicon stay on Drive and never go into git.
 - User approved deleting `gdrive:persian_asr/cache/ubuntu24.04/phonetisaurus_bin.tar.gz` (broken build); deleted.
 
+### Step 4 — GPU runs: benchmark DONE, queue RUNNING (2026-12-04)
+- 200-step benchmark `bench_fa_P1-lg2p_10h_s0` (P1 L-G2P 10h, effective batch 128, micro 32): **A100 not available
+  (503), ran on L4**. Measured between the step-100 and step-200 checkpoints: **1.2 s/step = 3,000 steps/h** (coarse:
+  two checkpoint timestamps). pytest on the GPU: 55 passed, 2 skipped (incl. the CUDA-only CTC-patch test).
+- Units: 737.34 -> 727.86 = **9.48 units over 3.28 h**, of which ~2.7 h were idle: the code-push `colab exec` hung on a
+  stalled websocket despite `--timeout`. Fixed: hard outer `timeout` on every `colab exec`/`upload` in cx.sh. The
+  job itself took 24 min wall (setup + restore + 200 steps + sync). L4 rate seen: 2.73 units/h.
+- Units accounting fixed: gpu_run.sh had subtracted the CPU-VM rate (0.85 units) although no CPU VM was alive; it now
+  samples at every poll whether another runtime is alive. GPU jobs run one at a time, so balance deltas are per run.
+- Estimate (L4, round-1 step counts: 1h ~2,250, 10h ~8,700, full ~37,800 steps; +0.5 h overhead per run):
+  10h ~3.4 h, 1h ~1.3 h, full ~13.2 h -> the 9 queued runs ~50 h ~ 145 units; at the step caps (6k/20k/40k) ~75 h
+  ~ 215 units. Budget: 20% reserve of 737.36 -> floor 147.5 units, ~580 units usable: fits (adjustment 4).
+  A100 is still tried first for each run; its rate is not measured yet (recorded per run in gpu_units.csv).
+- Queue (`scripts/colab/queue.sh`, lane A, log logs/queue_A.log), in order: P1-lg2p 10h, S2r 10h, P1-lvow 10h,
+  P1-lg2p 1h, S2r 1h, P1-lvow 1h, P1-lg2p full, P0-lg2p 10h, P1-lvow full. The floor is checked before each run.
+- **Not queued: P0 full.** D8 says P0 uses round 1's from-scratch schedule (`MONO_RECIPE`, CAT's recipe), which
+  exists only for 1h and 10h; a full-size P0 schedule would be a deviation and needs the user's decision.
+- Round-1 S2 full re-decode with the 21,000-word graphs: its log-prob arks were not kept on Drive, so it needs a
+  short GPU log-prob pass (to be appended to the queue).
+
 ### Step 1 — re-score S1/S2 with the D9 metrics (Colab CPU): DONE
 `scripts/round2/rescore_d9.py` -> `results/round2/d9_subword.csv` (restored hypotheses; no retraining or re-decoding).
 - WER and CER equal results.csv. WER with ZWNJ->space equals round 1's ZWNJ-insensitive WER.
