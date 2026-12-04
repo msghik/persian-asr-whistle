@@ -20,14 +20,19 @@ rate() { colab usage 2>/dev/null | grep -o 'rate: [0-9.]*' | awk '{print $2}'; }
 B0=$(bal); T0=$(date +%s)
 echo "[gpu_run] $RUN on $GPU, session $S, balance before $B0"
 # A100 assignment can fail with "503 Service Unavailable" (no capacity, 2026-12-04): retry the same GPU type only
+# GPU may be a preference list, e.g. A100,L4 (user 2026-12-04: use an A100 whenever one is free, else L4):
+# every attempt tries the types in order.
 ok=
 for k in $(seq 1 ${NEW_TRIES:-6}); do
-  if colab new -s "$S" --gpu "$GPU" </dev/null > /tmp/colab_new_$S.log 2>&1; then ok=1; break; fi
-  echo "[gpu_run] $(date +%T) colab new $GPU failed (attempt $k): $(grep -o 'Service Unavailable\|Too Many Requests\|Forbidden\|quota[^ ]*' /tmp/colab_new_$S.log | head -1)"
-  colab sessions </dev/null 2>/dev/null | grep -q "\[$S\]" && { ok=1; break; }   # assigned despite the error
+  for G in ${GPU//,/ }; do
+    if colab new -s "$S" --gpu "$G" </dev/null > /tmp/colab_new_$S.log 2>&1; then ok=1; GPU=$G; break 2; fi
+    echo "[gpu_run] $(date +%T) colab new $G failed (attempt $k): $(grep -o 'Service Unavailable\|Too Many Requests\|Forbidden\|quota[^ ]*' /tmp/colab_new_$S.log | head -1)"
+    colab sessions </dev/null 2>/dev/null | grep -q "\[$S\]" && { ok=1; GPU=$G; break 2; }   # assigned despite the error
+  done
   sleep ${NEW_WAIT:-300}
 done
 [ -n "$ok" ] || { echo "[gpu_run] no $GPU runtime after ${NEW_TRIES:-6} attempts; nothing was started"; exit 1; }
+echo "[gpu_run] assigned $GPU ($S)"
 B0=$(bal); T0=$(date +%s)   # count units from the assignment on
 stop_vm() {
   [ -n "${STOPPED:-}" ] && return; STOPPED=1
