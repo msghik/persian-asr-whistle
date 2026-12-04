@@ -27,6 +27,63 @@ Rule unchanged: no number is reported unless a run produced it.
 - `models/persian_2_2_2.fst.gz` is the trained Phonetisaurus model. Step 0 tests which one reproduces the student's
   labels in section 2 of Prof. Ou's doc.
 
+### Step 0 — restore and measure (Colab CPU `cpu0`, 2026-12-04): DONE
+- **Restore:** `vm_setup.sh` restored prep, lm, tok, exp, pretrained, smoke, cat_ws, repo_results, init (~3.4 GB, 604 s).
+  `scripts/round2/verify_restore.py`: **50/50 checks OK** (`results/round2/step0_verify_restore.log`). Set sizes =
+  data card (train_10m 169, 1h 1,005, 10h 10,080, full 78,005, dev 10,755, test 10,755). LM text 78,005 lines.
+  Word list 21,052 = LM-text vocabulary. All 8 fa runs have best-3.pt. WER/CER recomputed from every restored
+  greedy and LM hypothesis (dev+test) = results.csv.
+  - `lm_train.text` lines are `lm0000000<TAB>text` (the first version of my check counted the ids as words).
+  - Round-1 `wav.scp` paths start with `/home/cc/persian_asr_data/` (the lease); step 2 symlinks that to `$DATA`.
+- **pytest (CPU): 51 passed, 1 skipped** = the 46 round-1 tests + 6 new. The skip is `tests/test_cat_ctc_patch.py`
+  (needs CUDA); it must pass on the first GPU runtime.
+- **ZWNJ in training text** (train_full, `results/round2/step0_text_stats.{md,json}`):
+  - 27,802 of 446,896 tokens (6.22%) and 4,448 of 21,052 types (21.13%) contain ZWNJ; 28.49% of utterances.
+- **Spelling variants** (anchored on ZWNJ words; a group = ZWNJ form / joined form / space form split at the ZWNJ):
+  - 800 groups occur in >= 2 spellings, 103 in all 3.
+  - They cover 40,561 tokens (9.08%); 4,814 occurrences are not in their group's majority spelling.
+  - Top groups: آن‌ها (48 zwnj / 1,518 joined / 2 space), می‌کند (1,072 / 27 / 318),
+    می‌خواهم (53 / 2 / 629), می‌توانم (77 / 0 / 515).
+  - Caveat: some groups are two words that are sometimes joined with ZWNJ (به‌من 821x as "به من", که‌به, است‌که),
+    so 9.08% is an upper bound on "one word, several spellings".
+- **D6 light canonicalizer (measurement only, not used for training):**
+
+  | text | LM vocab | dev OOV % | test OOV % |
+  |---|---|---|---|
+  | round-1 text | 21,052 | 7.82 | 10.38 |
+  | canonicalized (می/نمی + ها/های → ZWNJ form) | 20,964 | 7.99 | 10.56 |
+
+  - It changes 7,920 LM lines and 1,385 dev lines; the vocabulary shrinks by 88, but OOV goes UP (+0.17 / +0.18).
+  - Why: joining "می X" into one token creates unseen combinations, where both parts were in vocabulary before.
+- **G2P:**
+  - **Build:** Phonetisaurus @f08d3df + OpenFst 1.7.2, both from source (`scripts/colab/build_g2p.sh`, cached on Drive).
+    - Every earlier build returned an EMPTY pronunciation for every word, including the g2ps README example.
+    - Cause: `-ffast-math` in Phonetisaurus' Makefile.am. OpenFst's `fstshortestpath` on the same saved lattice gives
+      the right answer. Fixed with `CXXFLAGS=-fno-fast-math`.
+    - Other build fixes: OpenFst shared (static clashes on `FLAGS_help`), and an rpath to the OpenFst libraries.
+    - Acceptance: akan "ahyiakwa" -> `a ç i a ɥ a˥` (README phones; score 21.702 vs README 21.7336).
+  - **The model Prof. Ou's pipeline used is `models/persian_2_2_2.fst`:** it reproduces **28/28** raw labels in
+    section 2 of his doc exactly (`results/round2/step0_g2p_check.json`).
+  - **Its input symbol table contains U+200C.** But only 1 of the top-50 words has ZWNJ (می‌کند), and joined vs
+    split-at-ZWNJ input give the identical `m j k n d`, so joined input is not worse. **D4 decision: joined input**
+    (the default).
+  - Its output symbol table also has Cyrillic letters, Persian digits and `∅` (the model was trained on mixed
+    sources); these are handled in step 3.
+  - **50 most frequent words through L-G2P** (`results/round2/step0_top50_marked.tsv`, 33.64% of training tokens):
+    - Reference pronunciations: `results/round2/step0_top50_reference.tsv`, written by Claude, **UNVERIFIED** —
+      for the user to check.
+    - **28/50 words miss at least one short vowel** (51.84% of these words' tokens): 36 short vowels missing
+      (æ 21, e 7, o 8).
+    - Also 7 j-for-i (می, کنید, نیست, ...) and 4 o-for-u/v (بود, دوست, روی, او).
+    - The model behaves almost like a consonant-skeleton transliteration: ی -> j, final silent ه -> h (که -> k h),
+      و -> o, ج -> `d z`, چ -> `t ʃ`.
+
+### Step 1 — re-score S1/S2 with the D9 metrics (Colab CPU): DONE
+`scripts/round2/rescore_d9.py` -> `results/round2/d9_subword.csv` (restored hypotheses; no retraining or re-decoding).
+- WER and CER equal results.csv. WER with ZWNJ->space equals round 1's ZWNJ-insensitive WER.
+- New: segmentation-free CER. Test, LM-decoded: S2 1h 34.86, 10h 15.94, full 12.35; S1 1h 94.01, 10h 62.92,
+  full 29.61 (standard CER 35.56 / 16.86 / 13.09 and 94.08 / 63.28 / 30.20).
+
 Deadline: short results report to Prof. Zhijian Ou around **2026-12-10**.
 Rule: no number is reported unless a run produced it; failed runs are reported as failed.
 

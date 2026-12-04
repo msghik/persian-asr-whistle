@@ -1,0 +1,19 @@
+{
+ "words": 50,
+ "words_missing_short_vowel": 28,
+ "token_share_of_top50_marked_pct": 51.84,
+ "totals": {
+  "missing_short_vowel": 36,
+  "missing_æ": 21,
+  "missing_e": 7,
+  "missing_o": 8,
+  "j_vs_i": 7,
+  "o_vs_u_v": 4,
+  "ezafe": 0,
+  "other_sub": 3,
+  "other_del": 2,
+  "other_ins": 1,
+  "ref_phones": 181
+ },
+ "reference": "results/round2/step0_top50_reference.tsv (annotator: Claude, UNVERIFIED)"
+}

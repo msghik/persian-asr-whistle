@@ -1,11 +1,11 @@
 #!/bin/bash
 # Phonetisaurus (official source) + OpenFst 1.7.2 (the version Phonetisaurus' README documents) + the LanguageNet
 # G2P models (uiuc-sst/g2ps), on a Colab VM (Ubuntu 24.04). Cached on Drive and restored if present:
-#   gdrive:persian_asr/cache/ubuntu24.04/phonetisaurus_openfst172.tar.gz  (bin/phonetisaurus-g2pfst + OpenFst bins)
+#   gdrive:persian_asr/cache/ubuntu24.04/phonetisaurus_openfst172.tar.gz  (bin/phonetisaurus-g2pfst + OpenFst bins and libs)
 #   bash scripts/colab/build_g2p.sh   -> /root/persian_asr_local/tools/{phonetisaurus,openfst,g2ps}
 # Acceptance test (README of uiuc-sst/g2ps): akan model, "ahyiakwa" -> "21.7336  a ç i a ɥ a˥"; exit 1 otherwise.
-# History (PROGRESS.md): against Ubuntu's libfst 1.7.9 the build needs -std=c++17 and --no-as-needed, and then
-# returns an EMPTY pronunciation for every word of every LanguageNet model, including the README example.
+# History (PROGRESS.md): every build first returned an EMPTY pronunciation for every word of every LanguageNet model,
+# including the README example; cause: -ffast-math (see below). Ubuntu's libfst 1.7.9 is not used.
 # (That attempt left cache/ubuntu24.04/phonetisaurus_bin.tar.gz on Drive; it is never restored by this script.)
 set -euo pipefail
 PHON_COMMIT=f08d3dfb10b8d619e665a9581d2a327bcc2504f7   # AdolfVonKleist/Phonetisaurus master, 2026-12-04
@@ -24,18 +24,23 @@ if [ ! -x "$T/phonetisaurus/bin/phonetisaurus-g2pfst" ]; then
     t0=$(date +%s)
     cd /tmp && rm -rf "$OPENFST" && curl -sfLO "https://www.openfst.org/twiki/pub/FST/FstDownload/$OPENFST.tar.gz"
     tar -xzf "$OPENFST.tar.gz" && cd "$OPENFST"
-    ./configure --prefix="$T/openfst" --enable-static --disable-shared --enable-far --enable-ngram-fsts \
+    ./configure --prefix="$T/openfst" --enable-static --enable-shared --enable-far --enable-ngram-fsts \
       >/tmp/openfst_configure.log 2>&1
     make -j"$J" >/tmp/openfst_make.log 2>&1 || { grep -m5 -B3 "error" /tmp/openfst_make.log; exit 1; }
     make install >/tmp/openfst_install.log 2>&1
     echo "[g2p] OpenFst 1.7.2 built in $(( $(date +%s) - t0 )) s"
     rm -rf /tmp/Phonetisaurus && git clone -q https://github.com/AdolfVonKleist/Phonetisaurus.git /tmp/Phonetisaurus
     cd /tmp/Phonetisaurus && git checkout -q "$PHON_COMMIT"
-    ./configure --prefix="$T/phonetisaurus" --with-openfst-includes="$T/openfst/include" \
+    # Shared libfst as in Phonetisaurus' README (static libfst.a clashes: Phonetisaurus' util.cc also defines
+    # FLAGS_help -> "multiple definition"); rpath so the cached binary finds $T/openfst/lib.
+    # -fno-fast-math: Makefile.am builds g2pfst with -ffast-math; with this GCC (Ubuntu 24.04) the search then returns
+    # an EMPTY path with score 0 for every word (OpenFst's fstshortestpath on the same saved lattice gives the README
+    # answer). CXXFLAGS come after the per-target flags, so this overrides it.
+    CXXFLAGS="-g -O2 -fno-fast-math" LDFLAGS="-Wl,-rpath,$T/openfst/lib" ./configure --prefix="$T/phonetisaurus" --with-openfst-includes="$T/openfst/include" \
       --with-openfst-libs="$T/openfst/lib" >/tmp/phon_configure.log 2>&1
     make -j"$J" phonetisaurus-g2pfst >/tmp/phon_make.log 2>&1 || { grep -m5 -B3 "error" /tmp/phon_make.log; exit 1; }
     mkdir -p "$T/phonetisaurus/bin" && cp phonetisaurus-g2pfst "$T/phonetisaurus/bin/"
-    tar -C "$T" -czf "/tmp/$TARBALL" phonetisaurus/bin openfst/bin
+    tar -C "$T" -czf "/tmp/$TARBALL" phonetisaurus/bin openfst/bin openfst/lib
     echo "[g2p] Phonetisaurus @$PHON_COMMIT built; total $(( $(date +%s) - t0 )) s"
     CACHE_AFTER_TEST=1
   fi

@@ -1,0 +1,51 @@
+rank	word	count	g2p_raw	l_g2p	g2p_raw_split_at_zwnj	reference_unverified	missing_short_vowel	missing_vowels	j_vs_i	o_vs_u_v	other_edits
+1	را	14150	ɾ ɒ	r ɒ		r ɒ			0	0	0
+2	به	12219	b h	b h		b e	YES	ex1	0	0	0
+3	او	11192	ɒ o	ɒ o		ʔ u			0	1	1
+4	از	9260	ɒ z	ɒ z		ʔ æ z	YES	æx1	0	0	1
+5	است	8899	ɒ s t	ɒ s t		ʔ æ s t	YES	æx1	0	0	1
+6	و	8326	o	o		o			0	0	0
+7	در	6566	d ɾ	d r		d æ r	YES	æx1	0	0	0
+8	می	5336	m j	m j		m i			1	0	0
+9	این	5193	ɒ j n	ɒ j n		ʔ i n			1	0	1
+10	که	5004	k h	k h		k e	YES	ex1	0	0	0
+11	با	4867	b ɒ	b ɒ		b ɒ			0	0	0
+12	من	4525	m n	m n		m æ n	YES	æx1	0	0	0
+13	کرد	3423	k ɾ d	k r d		k æ r d	YES	æx1	0	0	0
+14	خود	3213	x o d	x o d		x o d			0	0	0
+15	یک	3200	j k	j k		j e k	YES	ex1	0	0	0
+16	بود	3189	b o d	b o d		b u d			0	1	0
+17	آن	2775	ʔ ɒ n	ʔ ɒ n		ʔ ɒ n			0	0	0
+18	برای	2586	b ɾ ɒ j	b r ɒ j		b æ r ɒ j	YES	æx1	0	0	0
+19	شد	1929	ʃ d	ʃ d		ʃ o d	YES	ox1	0	0	0
+20	کردن	1925	k ɾ d n	k r d n		k æ r d æ n	YES	æx2	0	0	0
+21	دارد	1898	d ɒ ɾ d	d ɒ r d		d ɒ r æ d	YES	æx1	0	0	0
+22	آیا	1713	ʔ ɒ j ɒ	ʔ ɒ j ɒ		ʔ ɒ j ɒ			0	0	0
+23	ما	1601	m ɒ	m ɒ		m ɒ			0	0	0
+24	شده	1554	ʃ d h	ʃ d h		ʃ o d e	YES	ex1 ox1	0	0	0
+25	آنها	1518	ʔ ɒ n h ɒ	ʔ ɒ n h ɒ		ʔ ɒ n h ɒ			0	0	0
+26	چه	1400	t ʃ h	t ʃ h		tʃ e	YES	ex1	0	0	0
+27	شما	1363	ʃ m ɒ	ʃ m ɒ		ʃ o m ɒ	YES	ox1	0	0	0
+28	هم	1309	h m	h m		h æ m	YES	æx1	0	0	0
+29	کار	1180	k ɒ ɾ	k ɒ r		k ɒ r			0	0	0
+30	دو	1152	d o	d o		d o			0	0	0
+31	لطفا	1123	l t f ɒ	l t f ɒ		l o t f æ n	YES	æx1 ox1	0	0	1
+32	تا	1093	t ɒ	t ɒ		t ɒ			0	0	0
+33	می‌کند	1072	m j k n d	m j k n d	m j k n d	m i k o n æ d	YES	æx1 ox1	1	0	0
+34	کنم	1042	k n m	k n m		k o n æ m	YES	æx1 ox1	0	0	0
+35	دارم	976	d ɒ ɾ m	d ɒ r m		d ɒ r æ m	YES	æx1	0	0	0
+36	کند	970	k n d	k n d		k o n æ d	YES	æx1 ox1	0	0	0
+37	روی	945	ɾ o j	r o j		r u j			0	1	0
+38	داد	898	d ɒ d	d ɒ d		d ɒ d			0	0	0
+39	تو	881	t o	t o		t o			0	0	0
+40	کنید	864	k n j d	k n j d		k o n i d	YES	ox1	1	0	0
+41	کردند	864	k ɾ d n d	k r d n d		k æ r d æ n d	YES	æx2	0	0	0
+42	دوست	863	d o s t	d o s t		d u s t			0	1	0
+43	بر	850	b ɾ	b r		b æ r	YES	æx1	0	0	0
+44	خیلی	839	x j l j	x j l j		x e j l i	YES	ex1	1	0	0
+45	خواهم	791	x o ɒ h m	x o ɒ h m		x ɒ h æ m	YES	æx1	0	0	1
+46	آب	789	ʔ ɒ b	ʔ ɒ b		ʔ ɒ b			0	0	0
+47	دارید	774	d ɒ ɾ j d	d ɒ r j d		d ɒ r i d			1	0	0
+48	دست	747	d s t	d s t		d æ s t	YES	æx1	0	0	0
+49	نیست	738	n j s t	n j s t		n i s t			1	0	0
+50	کرده	731	k ɾ d h	k r d h		k æ r d e	YES	æx1 ex1	0	0	0
