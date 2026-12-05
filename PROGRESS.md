@@ -223,6 +223,27 @@ Rule unchanged: no number is reported unless a run produced it.
 - Scoring (CPU runtime cpu0, scripts/colab/score_job.sh): batch a = the five finished runs (10h first); batch b =
   S2r 10h, the P1-lg2p 1h step-0/best-1 PER, round-1 S2 full re-decoded with the 21,000-word graphs.
 
+### Step 5 — hand-check: audio and scoring conventions (user, 2026-12-05)
+- Audio: the 100 clips are exported to Drive `persian_asr/handcheck_audio/<id>.mp3` (scripts/colab/handcheck_audio.sh:
+  the CV 27.0 archive is downloaded again, 11.2 GB, only the 100 clips extracted, upload MD5-checked, archive deleted);
+  handcheck_100.csv gets a column `audio_file` (= handcheck_audio/<id>.mp3). Columns now: id, audio_file, transcript,
+  lg2p, lvow, corrected (same 100 utterances, seed 20261205).
+- **Scoring conventions** (scripts/round2/score_handcheck.py):
+  - `corrected` is written in L-vow's phone set (29 phones, tie-bar t͡ʃ d͡ʒ, pʰ as in the lexicons) and is what the
+    speaker actually said in the audio, not a dictionary pronunciation.
+  - L-G2P's phones are mapped onto that set before comparing (t ʃ / d ʒ -> one affricate; the tie bar is notation
+    only); spelling-only differences are not errors. A typed p is read as pʰ, an ASCII g as ɡ.
+  - Ezafe: the user appends e to the end of the word that carries it, inside that word's | segment. It is detected
+    as the e beyond the L-vow pronunciation (after a vowel: "j e"), scored as `ezafe` and removed before the rest of
+    the word is scored. A word-final e that L-vow wrongly lacks is indistinguishable from an ezafe.
+  - A word prefixed with "?" is excluded from all rates (both lexicons); their number is reported.
+  - Per lexicon: label error rate = errors / corrected phones x 100, overall and by type: missing short vowels
+    æ/e/o, j vs i, o vs u/v, ezafe, other (sub + del + ins). As in step 0 (persian_asr.label_errors), a reference
+    short vowel aligned to any other phone counts as a missing short vowel (e.g. L-G2P's word-final h for ه
+    where the speaker said e).
+  - Utterances with an empty `corrected` are counted as not checked; a segment-count mismatch makes the utterance
+    unscorable (listed).
+
 ### Step 4/5 — user decisions 2026-12-05 (second message) and status
 - **LM weight grid:** one dev grid for every system (S2 rerun, round-1 S2 re-decodes, all P1/P0): 0.5-1.5 step 0.1
   (decode_r2.py; `--stage lm` re-sweeps only the LM rows). If any system's best weight is at an edge, the grid is
