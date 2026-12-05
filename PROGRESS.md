@@ -197,6 +197,32 @@ Rule unchanged: no number is reported unless a run produced it.
 - Round-1 S2 full re-decode with the 21,000-word graphs: its log-prob arks were not kept on Drive, so it needs a
   short GPU log-prob pass (to be appended to the queue).
 
+### Step 4 — status 2026-12-05 08:30 and the user's decisions of 2026-12-05
+- Overnight (queue lane A): P1-lg2p 10h, S2r 10h, P1-lvow 10h, P1-lg2p 1h, S2r 1h, P1-lvow 1h all trained to early
+  stopping (units per run in results/round2/gpu_units.csv). S2r 10h was marked "FAILED vm unreachable" by the driver
+  only because its final upload hit Drive `rateLimitExceeded` (dev log-prob shards 11/16 on Drive) and the VM then
+  stopped answering; training and checkpoints were complete. Its dev log-probs were recomputed in the decode-only
+  job fa_decode_extra1_s0 (L4, 2026-12-05), upload verified.
+- P1-lvow 1h: best step 304 of 2,232 (run_info.json). It was not missing: my listing command was cut off by a
+  120 s tool timeout ("Terminated" in that output). Both 1h phoneme runs peaked early (304 and 368 steps).
+- Running: P1-lg2p full (A100, since 05:59). The queue was stopped after it (user: score the finished runs and fix
+  the Drive uploads before more training is queued).
+- **User decisions 2026-12-05:**
+  - **P0 schedule = S1's at every size:** 1h/10h use CAT's from-scratch recipe as S1-mono did; full uses S1-full's
+    schedule (Adam 3e-5, effective batch 128, 40k step cap, same early stopping), so P0 full differs from S1 full
+    only in its units (scripts/train.py). P0 full is queued after P1-lvow full.
+  - A100 first for the remaining runs (time matters more than units).
+  - Drive: outputs packed into tar files (log-probs as decode*/<set>/ark.tar, scoring outputs as
+    scoring_r2_*.tar), rclone `--tpslimit 8 --retries 10` with retries and backoff (scripts/colab/drive_io.sh); the
+    driver checks the uploaded files (count and sizes, against a manifest written on the VM) on Drive before it
+    releases a runtime, re-uploads on a mismatch and releases after 3 failed re-uploads
+    (scripts/colab/verify_upload.py, gpu_run.sh). First use: fa_decode_extra1_s0, 196/196 files verified.
+  - Requested diagnostics: dev PER of P1-lg2p 1h at step 0 (Whistle-small with the reused phone rows: 24 rows
+    loaded, pʰ copied from p, 0 random; the init is rebuilt from the seed and checked against the run's
+    init_report.json) and at its single best checkpoint (step 368).
+- Scoring (CPU runtime cpu0, scripts/colab/score_job.sh): batch a = the five finished runs (10h first); batch b =
+  S2r 10h, the P1-lg2p 1h step-0/best-1 PER, round-1 S2 full re-decoded with the 21,000-word graphs.
+
 ### Step 1 — re-score S1/S2 with the D9 metrics (Colab CPU): DONE
 `scripts/round2/rescore_d9.py` -> `results/round2/d9_subword.csv` (restored hypotheses; no retraining or re-decoding).
 - WER and CER equal results.csv. WER with ZWNJ->space equals round 1's ZWNJ-insensitive WER.

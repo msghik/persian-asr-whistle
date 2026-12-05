@@ -60,7 +60,10 @@ def main() -> None:
         tok = catrun.ensure_tokenizer(a.lang, train_set, a.size, force_identity=a.system == "S2r")
     scheduler = json.loads(json.dumps(catrun.SCHEDULER))
     micro = catrun.MICRO_BATCH
-    if a.system in ("S1mono", "P0"):
+    # P0 = S1 with phone units at every size (user 2026-12-05): 1h/10h use CAT's from-scratch recipe as S1-mono did;
+    # full uses S1-full's schedule (catrun.SCHEDULER: Adam 3e-5, effective batch 128, 40k cap, same early stopping),
+    # because CAT has no from-scratch recipe for the full set.
+    if a.system == "S1mono" or (a.system == "P0" and a.size != "full"):
         r = catrun.MONO_RECIPE[a.size]  # KeyError for sizes CAT has no from-scratch recipe for
         scheduler["optimizer"]["kwargs"]["lr"] = r["lr"]
         scheduler["kwargs"]["min_step"] = catrun.MONO_MIN_STEP
