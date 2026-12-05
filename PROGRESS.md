@@ -223,6 +223,18 @@ Rule unchanged: no number is reported unless a run produced it.
 - Scoring (CPU runtime cpu0, scripts/colab/score_job.sh): batch a = the five finished runs (10h first); batch b =
   S2r 10h, the P1-lg2p 1h step-0/best-1 PER, round-1 S2 full re-decoded with the 21,000-word graphs.
 
+### Drive duplicates (user-approved procedure, 2026-12-05 13:45)
+- Whole tree `gdrive:persian_asr` listed with sizes, times and MD5 (2,471 files): 2 duplicated names, both in
+  exp/fa_P1-lg2p_full_s0/check/ (written by the old driver): checkpoint.044e26230s.pt (2 copies, 1,080,312,613 B,
+  11:03:28, md5 ab6d5e95...) and checkpoint.047e28060s.pt (2 copies, 1,080,312,613 B, 11:23:51, md5 6417f913...).
+  Both pairs byte-identical -> one copy of each kept with `rclone dedupe --dedupe-mode skip` (removes only copies with
+  identical hashes; this rclone 1.60 has no mode named "identical"); deleted copies go to the Drive trash. No copies
+  differed, so nothing went to _quarantine/. Re-listed: 7 files, no duplicates. No other duplicates on Drive.
+- P1-lg2p full units: logged 65.6 includes overlapping runtimes; corrected to 60.74 = 6.334 h x 9.59 units/h (A100
+  rate while alone), cross-checked 60.2-61.3 from the balance delta minus the overlapping jobs (gpu_units.csv).
+- P1-lg2p full log-probs (uploaded loose by the old driver): downloaded with rclone's MD5 check, `rclone check`
+  against Drive, full read of every shard (scripts/round2/check_logprobs.py) before scoring.
+
 ### Step 5 — hand-check: audio and scoring conventions (user, 2026-12-05)
 - Audio: the 100 clips are exported to Drive `persian_asr/handcheck_audio/<id>.mp3` (scripts/colab/handcheck_audio.sh:
   the CV 27.0 archive is downloaded again, 11.2 GB, only the 100 clips extracted, upload MD5-checked, archive deleted);
