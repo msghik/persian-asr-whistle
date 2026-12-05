@@ -45,7 +45,7 @@ for spec in "$@"; do
      $(ls -d decode decode_* 2>/dev/null))
   rc_retry copy "$e" "$REMOTE/exp/$RUN" --include "/$tarf" --include "/decode/scores_r2.json" --include "/decode_*/per.json" || res="$res upload-failed"
   (cd "$e" && for f in "$tarf" decode/scores_r2.json decode_*/per.json; do
-     [ -f "$f" ] && printf '%s/%s\t%s\n' "$RUN" "$f" "$(stat -c %s "$f")"; done) >> "/content/logs/$JOB.manifest.tmp"
+     [ -f "$f" ] && printf '%s/%s\t%s\t%s\n' "$RUN" "$f" "$(stat -c %s "$f")" "$(md5sum < "$f" | cut -d' ' -f1)"; done) >> "/content/logs/$JOB.manifest.tmp"
   if [ -f "$CSV" ]; then
     rc_retry copy "$CSV" "$REMOTE/results/round2/" || res="$res csv-upload-failed"
     cp "$CSV" /content/logs/ 2>/dev/null || true

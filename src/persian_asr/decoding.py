@@ -60,16 +60,40 @@ def read_text(p: Path) -> dict[str, str]:
     return out
 
 
+def arks_complete(out_dir: Path, utts: set[str], nj: int = 16) -> bool:
+    """True if out_dir holds nj readable log-prob shards covering exactly `utts`, every matrix finite.
+    (2026-12-05: shards of the right size but partly zero-filled reached Drive after a VM failure; a file count or
+    size check does not catch that, so existing shards are read in full before they are reused.)"""
+    import kaldiio
+    files = sorted(out_dir.glob("decode.*.ark"))
+    if len(files) != nj:
+        return False
+    seen: set[str] = set()
+    try:
+        for f in files:
+            for u, m in kaldiio.load_ark(str(f)):
+                if u in seen or m.ndim != 2 or not np.isfinite(m).all():
+                    return False
+                seen.add(u)
+    except Exception:
+        return False
+    return seen == utts
+
+
 def compute_logprobs(ckpt: Path, num_classes: int, feats_scp: Path, out_dir: Path, nj: int = 16,
                      max_frames: int = 60000) -> int:
-    """GPU forward of the trained encoder; writes out_dir/decode.{1..nj}.ark of log-probs."""
+    """GPU forward of the trained encoder; writes out_dir/decode.{1..nj}.ark of log-probs.
+    Existing shards are reused only if arks_complete() (returns -1 then); otherwise all are recomputed."""
     import kaldiio
     import torch
     from .whistle import load_encoder_for_inference
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    if len(list(out_dir.glob("decode.*.ark"))) == nj:
+    utts = {l.split(maxsplit=1)[0] for l in Path(feats_scp).read_text(encoding="utf-8").splitlines() if l.strip()}
+    if arks_complete(out_dir, utts, nj):
         return -1
+    for f in out_dir.glob("decode.*.ark"):
+        f.unlink()
     model = load_encoder_for_inference(ckpt, num_classes=num_classes, device="cuda").eval()
     feats = kaldiio.load_scp(str(feats_scp))
     lens = {u: feats[u].shape[0] for u in feats}
@@ -90,7 +114,12 @@ def compute_logprobs(ckpt: Path, num_classes: int, feats_scp: Path, out_dir: Pat
                 shards[k % nj][u] = lp[j, : int(ol[j])].astype(np.float32)
                 k += 1
     for n, sh in enumerate(shards):
-        kaldiio.save_ark(str(out_dir / f"decode.{n + 1}.ark"), sh)
+        tmp = out_dir / f"decode.{n + 1}.ark.tmp"
+        kaldiio.save_ark(str(tmp), sh)
+        with open(tmp, "rb+") as fh:
+            os.fsync(fh.fileno())
+        tmp.rename(out_dir / f"decode.{n + 1}.ark")
+    assert arks_complete(out_dir, utts, nj), f"{out_dir}: log-probs written but not readable/complete"
     return len(order)
 
 

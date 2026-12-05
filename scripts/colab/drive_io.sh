@@ -2,8 +2,9 @@
 # User rule 2026-12-05 (after a Drive "rateLimitExceeded" lost part of an upload):
 #  - many small files (log-prob shards, decode outputs) are packed into a few tar files before upload;
 #  - rclone runs with --tpslimit 8 --retries 10, and each call is retried with backoff;
-#  - every upload leaves a manifest (/content/logs/<JOB>.manifest: "<run>/<path>\t<size>") that the VPS driver checks
-#    against Drive (file count and sizes) before it releases the runtime.
+#  - every upload leaves a manifest (/content/logs/<JOB>.manifest: "<run>/<path>\t<size>\t<md5>") that the VPS driver
+#    checks against Drive (file count, sizes and MD5 checksums) before it releases the runtime. (MD5 added 2026-12-05:
+#    log-prob shards with the right size but zero-filled content had reached Drive.)
 REMOTE=${REMOTE:-gdrive:persian_asr}
 RC=(--tpslimit 8 --retries 10 --low-level-retries 20 -q)
 
@@ -33,5 +34,5 @@ EXP_EXCLUDES=(--exclude "check/**" --exclude "**/lat/**" --exclude "decode*/*/ar
 manifest_run() {
   local run=$1 exp=$DATA/exp/$1
   (cd "$exp" && find . -type f ! -path '*/lat/*' ! -path './decode*/*/ark/*' ! -name '*.tmp' -printf '%P\t%s\n') |
-    sed "s|^|$run/|"
+    while IFS=$'\t' read -r f s; do printf '%s/%s\t%s\t%s\n' "$run" "$f" "$s" "$(md5sum < "$exp/$f" | cut -d' ' -f1)"; done
 }

@@ -70,6 +70,8 @@ def ensure_arks(ark_dir: Path) -> None:
             t.extractall(ark_dir.parent, filter="data")
     n = len(list(ark_dir.glob("decode.*.ark")))
     assert n == 16, f"{ark_dir}: {n} log-prob shards, expected 16 (log-probs incomplete?)"
+    utts = set(decoding.read_text(catrun.DATA / "prep/fa" / ark_dir.parent.name / "text"))
+    assert decoding.arks_complete(ark_dir, utts), f"{ark_dir}: log-prob shards unreadable or incomplete"
 
 
 def greedy_units(ark_dir: Path, tok_file: Path) -> dict[str, str]:

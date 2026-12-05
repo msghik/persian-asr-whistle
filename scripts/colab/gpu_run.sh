@@ -77,7 +77,7 @@ $CX run "$S" "tail -40 /content/logs/$RUN.log" 120 2>/dev/null | grep -v __EXIT_
 
 verify() {  # manifest from the VM, compared with Drive from here
   local m=/tmp/manifest_$S.txt
-  timeout 300 $CX run "$S" "cat /content/logs/$RUN.manifest" 120 2>/dev/null | grep -P '^[^\t ]+/.*\t[0-9]+$' > "$m"
+  timeout 300 $CX run "$S" "cat /content/logs/$RUN.manifest" 120 2>/dev/null | grep -P '^[^\t ]+/.*\t[0-9]+(\t[0-9a-f]{32})?$' > "$m"
   [ -s "$m" ] || { echo "[gpu_run] $(date +%T) no manifest from the VM"; return 1; }
   timeout 1200 python3 "$HERE/verify_upload.py" "$m"
 }

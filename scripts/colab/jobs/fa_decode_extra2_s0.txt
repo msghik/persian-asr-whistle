@@ -1,0 +1,4 @@
+# Decode-only GPU job: S2 rerun 10h log-probs. 6 of the 16 test shards on Drive (written 2026-12-04 just before the
+# VM stopped answering) have the right size but zero-filled content; fa_decode_extra1_s0 reused them because it only
+# counted shards. compute_logprobs now reads existing shards in full and recomputes unless they are complete.
+fa_S2r_10h_bpe500_id_s0|
