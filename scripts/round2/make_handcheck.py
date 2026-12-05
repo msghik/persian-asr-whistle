@@ -4,7 +4,8 @@
   python scripts/round2/make_handcheck.py  -> DATA/handcheck/handcheck_100.csv (+ Drive handcheck/), README
 
 100 random test utterances (seed 20261205, sorted ids sampled with random.Random(seed).sample), columns:
-  id, transcript, lg2p, lvow, corrected
+  id, audio_file, transcript, lg2p, lvow, corrected
+audio_file: the clip on Drive, persian_asr/handcheck_audio/<id>.mp3 (scripts/colab/handcheck_audio.sh).
 lg2p / lvow: the reference phone labels used for PER (lexicon_all.txt, as step3_graphs.py builds labels/test.phn),
 written word by word with " | " between words so a correction can be made per word; a word without a pronunciation
 is shown as <no-pron> (it is left out of labels/test.phn). corrected: empty, for the user (same " | " format).
@@ -40,11 +41,11 @@ def main() -> None:
     stats = {"seed": SEED, "n": N, "words": 0, "no_pron": {"lg2p": 0, "lvow": 0}}
     with out.open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
-        w.writerow(["id", "transcript", "lg2p", "lvow", "corrected"])
+        w.writerow(["id", "audio_file", "transcript", "lg2p", "lvow", "corrected"])
         for u in sorted(ids):
             words = text[u].split()
             stats["words"] += len(words)
-            row = [u, text[u]]
+            row = [u, f"handcheck_audio/{u}.mp3", text[u]]
             for name in ("lg2p", "lvow"):
                 prons = [lex[name].get(x, "<no-pron>").strip() for x in words]
                 stats["no_pron"][name] += prons.count("<no-pron>")
