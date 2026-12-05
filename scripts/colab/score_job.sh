@@ -5,8 +5,8 @@
 # decode outputs (hyps, fst logs; no lattices, no log-probs) into exp/<run>/scoring_r2_<stage>.tar -> upload that tar
 # plus the small score JSONs -> manifest /content/logs/JOB_ID.manifest (checked from the VPS: verify_upload.py).
 # Status lines: /content/logs/JOB_ID.status (one "RUN STAGE OK|FAILED" line per item, then DONE).
-# Results rows accumulate in the repo copy on the VM (results/round2/results_r2.csv), also copied to
-# /content/logs/results_r2.csv and Drive results/round2/results_r2.csv.
+# Results rows of this job go to results/round2/results_r2_JOB_ID.csv on the VM, /content/logs and Drive (one file per
+# job, so two CPU runtimes scoring at the same time never overwrite each other; merged on the VPS by run_id).
 set -uo pipefail
 JOB=$1; shift
 REPO=/content/persian-asr-whistle
@@ -27,8 +27,7 @@ if [ ! -f /content/.score_setup_done ]; then
   touch /content/.score_setup_done
   echo "[score] setup in $(( $(date +%s) - t0 )) s"
 fi
-# the results csv on Drive is the cumulative one: start from it so rows of earlier jobs are kept
-rc_retry copy "$REMOTE/results/round2" "$REPO/results/round2" --include "/results_r2.csv" || true
+CSV=$REPO/results/round2/results_r2_$JOB.csv
 
 cd "$REPO"
 : > "/content/logs/$JOB.manifest.tmp"
@@ -39,7 +38,7 @@ for spec in "$@"; do
   rc_retry copy "$REMOTE/exp/$RUN" "$e" --exclude "check/**" --exclude "**/lat/**" --exclude "*scoring_r2*.tar" --transfers 8
   echo "[score] $(date +%T) $RUN: decode_r2.py --stage $ARGS"
   # shellcheck disable=SC2086
-  if python3 scripts/round2/decode_r2.py --run-id "$RUN" --stage $ARGS; then res=OK; else res=FAILED; fi
+  if python3 scripts/round2/decode_r2.py --run-id "$RUN" --stage $ARGS --results "$CSV"; then res=OK; else res=FAILED; fi
   tag=$(grep -o -- '--tag [^ ]*' <<<"$ARGS" | cut -d' ' -f2)
   tarf=scoring_r2_${STAGE}${tag:+_$tag}.tar
   (cd "$e" && tar -cf "$tarf" --exclude='*/lat/*' --exclude='*/ark/*' --exclude='*.tar' --exclude='*/ark' \
@@ -47,8 +46,10 @@ for spec in "$@"; do
   rc_retry copy "$e" "$REMOTE/exp/$RUN" --include "/$tarf" --include "/decode/scores_r2.json" --include "/decode_*/per.json" || res="$res upload-failed"
   (cd "$e" && for f in "$tarf" decode/scores_r2.json decode_*/per.json; do
      [ -f "$f" ] && printf '%s/%s\t%s\n' "$RUN" "$f" "$(stat -c %s "$f")"; done) >> "/content/logs/$JOB.manifest.tmp"
-  rc_retry copy results/round2/results_r2.csv "$REMOTE/results/round2/" || res="$res csv-upload-failed"
-  cp results/round2/results_r2.csv /content/logs/results_r2.csv 2>/dev/null || true
+  if [ -f "$CSV" ]; then
+    rc_retry copy "$CSV" "$REMOTE/results/round2/" || res="$res csv-upload-failed"
+    cp "$CSV" /content/logs/ 2>/dev/null || true
+  fi
   echo "$RUN $STAGE${tag:+ $tag} $res $(( $(date +%s) - t0 )) s" >> "$ST"
 done
 mv "/content/logs/$JOB.manifest.tmp" "/content/logs/$JOB.manifest"
