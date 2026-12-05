@@ -34,9 +34,16 @@ sys.path.insert(0, str(ROOT / "src"))
 from persian_asr import catrun, decoding, metrics_r2  # noqa: E402
 from persian_asr.normalize_fa import normalize  # noqa: E402
 
-LMWTS = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+# One dev grid for every system (user 2026-12-05): 0.5 to 1.5 in steps of 0.1. If any system's best weight is at an
+# edge, the grid is widened for ALL systems (--lmwts) - the sweep itself never extends on its own.
+LMWTS = "0.5:1.5:0.1"
+
+
+def parse_grid(g: str) -> list[float]:
+    lo, hi, st = (float(x) for x in g.split(":"))
+    return [round(lo + i * st, 2) for i in range(int(round((hi - lo) / st)) + 1)]
 FIELDS = ["run_id", "system", "lexicon", "units", "hours", "set", "decoding", "lm", "lm_weight",
-          "wer", "wer_zwnj_sp", "cer", "cer_segfree", "per", "n_utts", "best_step", "final_step", "stop_reason",
+          "wer", "wer_zwnj_sp", "cer", "cer_segfree", "per", "sub", "del", "ins", "n_ref_words", "n_utts", "best_step", "final_step", "stop_reason",
           "train_wall_h", "gpu", "date"]
 
 
@@ -93,7 +100,9 @@ def greedy_units(ark_dir: Path, tok_file: Path) -> dict[str, str]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run-id", required=True)
-    ap.add_argument("--stage", choices=["logprobs", "score", "per"], required=True)
+    ap.add_argument("--stage", choices=["logprobs", "score", "lm", "per"], required=True,
+                    help="score = greedy + no-LM + LM; lm = only the LM sweep and LM rows (re-sweep on a new grid)")
+    ap.add_argument("--lmwts", default=LMWTS, help="dev LM-weight grid lo:hi:step (default %(default)s)")
     ap.add_argument("--ckpt", help="logprobs: checkpoint (relative to exp/<run> or absolute, or init = the "
                     "P1 step-0 model); default check/best-3.pt")
     ap.add_argument("--tag", help="extra checkpoint: outputs go to exp/<run>/decode_<tag>")
@@ -141,7 +150,15 @@ def main() -> None:
 
     t0 = time.time()
     refs = {s: decoding.read_text(catrun.DATA / "prep/fa" / s / "text") for s in a.sets}
+    sj = exp / "decode" / "scores_r2.json"
     scores: dict = {"run_id": a.run_id, "tokenizer": str(tok), "greedy": {}, "nolm": {}, "lm": {}}
+    if a.stage == "lm" and sj.exists():
+        scores = json.loads(sj.read_text()) | {"lm": {}}
+
+    def text_metrics(ref: dict[str, str], hyp: dict[str, str]) -> dict:
+        sc = decoding.score(ref, hyp)  # WER as written: substitutions / deletions / insertions
+        return metrics_r2.d9_text(ref, hyp) | {"sub": sc["sub"], "del": sc["del"], "ins": sc["ins"], "n_ref_words": sc["n_ref"]}
+
     rows = []
     base = {"run_id": a.run_id, "system": info["system"], "lexicon": info.get("lexicon") or "",
             "units": f"phones({V - 2})" if phoneme else f"BPE{V}", "hours": info["size"],
@@ -151,24 +168,26 @@ def main() -> None:
     for s in a.sets:
         ark = exp / "decode" / s / "ark"
         ensure_arks(ark)
+        if a.stage == "lm":
+            continue
         if phoneme:
             hyp = greedy_units(ark, tok)
             ref = decoding.read_text(catrun.DATA / "lexicon" / info["lexicon"] / "labels" / f"{s}.phn")
             m = {"per": metrics_r2.per(ref, hyp)}
         else:
             hyp = {u: normalize(h) for u, h in decoding.greedy(ark, tok).items()}
-            m = metrics_r2.d9_text(refs[s], hyp)
+            m = text_metrics(refs[s], hyp)
         write_hyp(exp / "decode" / s / "greedy_r2.hyp", hyp)
         scores["greedy"][s] = m
         rows.append(base | {"set": s, "decoding": "greedy", "n_utts": len(refs[s]), **m})
         print(a.run_id, s, "greedy", m, flush=True)
 
     g0 = catrun.DATA / "graph" / "r2" / f"{tok.stem}__flat0"
-    for s in a.sets:
+    for s in (a.sets if a.stage == "score" else []):
         hyp = {u: normalize(h) for u, h in decoding.fst_decode(exp / "decode" / s / "ark", g0,
                                                                exp / "decode" / s / "fst_flat0", 1.0).items()}
         write_hyp(exp / "decode" / s / "nolm_r2.hyp", hyp)
-        m = metrics_r2.d9_text(refs[s], hyp)
+        m = text_metrics(refs[s], hyp)
         scores["nolm"][s] = m
         rows.append(base | {"set": s, "decoding": "nolm (flat0 graph = LM weight 0)", "lm": "none", "lm_weight": 0,
                             "n_utts": len(refs[s]), **m})
@@ -176,33 +195,34 @@ def main() -> None:
 
     g = catrun.DATA / "graph" / "r2" / f"{tok.stem}__fa_clean"
     tune = a.sets[0]
+    grid = parse_grid(a.lmwts)
     sweep: dict[float, float] = {}
-    weights = list(LMWTS)
-    while weights:
-        w = weights.pop(0)
-        hyp = {u: normalize(h) for u, h in decoding.fst_decode(exp / "decode" / tune / "ark", g,
-                                                               exp / "decode" / tune / "fst_fa_clean_r2", w).items()}
-        sweep[w] = decoding.score(refs[tune], hyp)["er"]
+    tune_hyps: dict[float, dict[str, str]] = {}
+    for w in grid:
+        tune_hyps[w] = {u: normalize(h) for u, h in decoding.fst_decode(
+            exp / "decode" / tune / "ark", g, exp / "decode" / tune / "fst_fa_clean_r2", w).items()}
+        sweep[w] = decoding.score(refs[tune], tune_hyps[w])["er"]
         print(f"  {tune} lmwt {w}: WER {sweep[w]:.2f}", flush=True)
-        if not weights and sweep[max(sweep)] <= min(sweep.values()) and w < 2.0:
-            weights.append(round(w + 0.2, 1))
-    best = min(sweep, key=sweep.get)
-    scores["lm"]["dev_sweep_wer"] = sweep
-    scores["lm"]["lm_weight"] = best
+    best = min(sweep, key=sweep.get)  # ties -> the smaller weight (grid order)
+    edge = best in (grid[0], grid[-1])
+    if edge:
+        print(f"  WARNING: best LM weight {best} is at the edge of the grid {a.lmwts}: widen it for ALL systems", flush=True)
+    scores["lm"] |= {"grid": a.lmwts, "dev_sweep_wer": sweep, "lm_weight": best, "best_at_grid_edge": edge}
     for s in a.sets:
-        hyp = {u: normalize(h) for u, h in decoding.fst_decode(exp / "decode" / s / "ark", g,
-                                                               exp / "decode" / s / "fst_fa_clean_r2", best).items()}
+        hyp = tune_hyps[best] if s == tune else {u: normalize(h) for u, h in decoding.fst_decode(
+            exp / "decode" / s / "ark", g, exp / "decode" / s / "fst_fa_clean_r2", best).items()}
         write_hyp(exp / "decode" / s / "lm_r2_best.hyp", hyp)
-        m = metrics_r2.d9_text(refs[s], hyp)
+        m = text_metrics(refs[s], hyp)
         scores["lm"][s] = m
         rows.append(base | {"set": s, "decoding": "lm", "lm": "fa_clean", "lm_weight": best, "n_utts": len(refs[s]), **m})
         print(a.run_id, s, f"lm (lmwt {best}, tuned on {tune})", m, flush=True)
     scores["score_wall_min"] = round((time.time() - t0) / 60, 1)
-    (exp / "decode" / "scores_r2.json").write_text(json.dumps(scores, indent=1))
+    sj.write_text(json.dumps(scores, indent=1))
 
     a.results.parent.mkdir(parents=True, exist_ok=True)
     old = [r for r in csv.DictReader(a.results.open())] if a.results.exists() else []
-    old = [r for r in old if r["run_id"] != a.run_id]
+    # score: all rows of this run are replaced; lm: only its LM rows
+    old = [r for r in old if not (r["run_id"] == a.run_id and (a.stage == "score" or r["decoding"] == "lm"))]
     with a.results.open("w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=FIELDS, extrasaction="ignore")
         wr.writeheader()
