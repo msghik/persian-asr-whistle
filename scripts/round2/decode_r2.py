@@ -36,7 +36,8 @@ from persian_asr.normalize_fa import normalize  # noqa: E402
 
 # One dev grid for every system (user 2026-12-05): 0.5 to 1.5 in steps of 0.1. If any system's best weight is at an
 # edge, the grid is widened for ALL systems (--lmwts) - the sweep itself never extends on its own.
-LMWTS = "0.5:1.5:0.1"
+# Widened downward to 0.1 for ALL systems on 2026-12-05: the S2 rerun 10h's best dev weight was 0.5, the lower edge.
+LMWTS = "0.1:1.5:0.1"
 
 
 def parse_grid(g: str) -> list[float]:
@@ -45,6 +46,21 @@ def parse_grid(g: str) -> list[float]:
 FIELDS = ["run_id", "system", "lexicon", "units", "hours", "set", "decoding", "lm", "lm_weight",
           "wer", "wer_zwnj_sp", "cer", "cer_segfree", "per", "sub", "del", "ins", "n_ref_words", "n_utts", "best_step", "final_step", "stop_reason",
           "train_wall_h", "gpu", "date"]
+
+
+def cached_fst_decode(ark_dir: Path, graph: Path, out_dir: Path, lmwt: float) -> dict[str, str]:
+    """decoding.fst_decode, reusing out_dir/ac1.0_lm<w>_wip0.0.hyp from an earlier sweep (widened grid: only the new
+    weights are decoded) when it is newer than every log-prob shard and the graph and has one line per utterance of
+    the set; otherwise it is decoded again (fst_decode.sh -f)."""
+    f = out_dir / f"ac1.0_lm{lmwt}_wip0.0.hyp"
+    inputs = list(ark_dir.glob("decode.*.ark")) + [graph / "TLG.fst"]
+    utts = set(decoding.read_text(catrun.DATA / "prep/fa" / ark_dir.parent.name / "text"))
+    if f.exists() and all(f.stat().st_mtime > x.stat().st_mtime for x in inputs):
+        hyp = decoding.read_text(f)
+        if set(hyp) == utts:
+            print(f"  (lmwt {lmwt}: reusing {f.name})", flush=True)
+            return hyp
+    return decoding.fst_decode(ark_dir, graph, out_dir, lmwt)
 
 
 def write_hyp(p: Path, hyp: dict[str, str]) -> None:
@@ -201,7 +217,7 @@ def main() -> None:
     sweep: dict[float, float] = {}
     tune_hyps: dict[float, dict[str, str]] = {}
     for w in grid:
-        tune_hyps[w] = {u: normalize(h) for u, h in decoding.fst_decode(
+        tune_hyps[w] = {u: normalize(h) for u, h in cached_fst_decode(
             exp / "decode" / tune / "ark", g, exp / "decode" / tune / "fst_fa_clean_r2", w).items()}
         sweep[w] = decoding.score(refs[tune], tune_hyps[w])["er"]
         print(f"  {tune} lmwt {w}: WER {sweep[w]:.2f}", flush=True)
@@ -211,7 +227,7 @@ def main() -> None:
         print(f"  WARNING: best LM weight {best} is at the edge of the grid {a.lmwts}: widen it for ALL systems", flush=True)
     scores["lm"] |= {"grid": a.lmwts, "dev_sweep_wer": sweep, "lm_weight": best, "best_at_grid_edge": edge}
     for s in a.sets:
-        hyp = tune_hyps[best] if s == tune else {u: normalize(h) for u, h in decoding.fst_decode(
+        hyp = tune_hyps[best] if s == tune else {u: normalize(h) for u, h in cached_fst_decode(
             exp / "decode" / s / "ark", g, exp / "decode" / s / "fst_fa_clean_r2", best).items()}
         write_hyp(exp / "decode" / s / "lm_r2_best.hyp", hyp)
         m = text_metrics(refs[s], hyp)

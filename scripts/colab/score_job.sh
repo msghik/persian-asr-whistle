@@ -36,6 +36,13 @@ for spec in "$@"; do
   e=$DATA/exp/$RUN
   t0=$(date +%s)
   rc_retry copy "$REMOTE/exp/$RUN" "$e" --exclude "check/**" --exclude "**/lat/**" --exclude "*scoring_r2*.tar" --transfers 8
+  # Widened LM-weight grid (2026-12-05): bring back the per-weight dev/test hyps of earlier sweeps from the scoring tars,
+  # so decode_r2 (cached_fst_decode) decodes only the new weights. Files newer on the VM are kept.
+  for t in scoring_r2_score.tar scoring_r2_lm.tar; do
+    rc_retry copy "$REMOTE/exp/$RUN" "$DATA/scoring_tars/$RUN" --include "/$t" || true
+    [ -f "$DATA/scoring_tars/$RUN/$t" ] && tar -xf "$DATA/scoring_tars/$RUN/$t" -C "$e" --keep-newer-files --wildcards \
+      'decode/*/fst_fa_clean_r2/ac*.hyp' 2>/dev/null || true
+  done
   echo "[score] $(date +%T) $RUN: decode_r2.py --stage $ARGS"
   # shellcheck disable=SC2086
   if python3 scripts/round2/decode_r2.py --run-id "$RUN" --stage $ARGS --results "$CSV"; then res=OK; else res=FAILED; fi

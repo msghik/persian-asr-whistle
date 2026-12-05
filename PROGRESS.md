@@ -525,3 +525,18 @@ Not our code, and it doesn't affect Colab (cuDNN). Tests disable oneDNN (`tests/
 ## Open questions for you
 
 See the end of the plan in the conversation (Colab plan, Drive capacity, GitHub, splits, fp16, S1/S2 schedule).
+
+### LM-weight grid widened to 0.1-1.5 for ALL systems (2026-12-05 ~15:40)
+- S2 rerun 10h dev sweep on the 0.5-1.5 grid (cpu0, fa_score_f_s0): 0.5 29.97 | 0.6 30.02 | 0.7 30.30 | 0.8 30.80 |
+  0.9 31.49 | 1.0 32.53 | 1.1 33.89 | 1.2 35.52 | 1.3 37.42 | 1.4 39.41 -> best at the lower edge (0.5). As agreed, the
+  grid is widened downward for ALL systems: 0.1:1.5:0.1 (decode_r2.py LMWTS). Every system's best weight will be
+  reported on this final grid; if a best lands at 0.1, widen again.
+- decode_r2.py cached_fst_decode: a weight already decoded in an earlier sweep is reused (hyp newer than every log-prob
+  shard and the graph, one line per utterance), so only 0.1-0.4 are new; score_job.sh restores those hyps from the
+  run's scoring_r2_{score,lm}.tar on Drive.
+- Jobs: cpu3 (new) fa_score_i_s0 = P1-lvow 10h, P1-lg2p 10h, P1-lg2p 1h (lm stage); cpu0 after job f -> fa_score_j_s0 =
+  S2r 10h, S2 full; cpu2 after jobs g, h -> fa_score_k_s0 = P1-lg2p full, S2r 1h, P1-lvow 1h. The S2r-vs-P1-lvow error
+  comparison is redone on the final best weights.
+- P1 L-G2P full log-probs verified before scoring (cpu2, fa_score_h_s0): rclone 0 differences vs Drive MD5;
+  check_logprobs.py full read: dev COMPLETE, test COMPLETE -> LOGPROBS_VERIFIED; scoring running.
+- Lane B: P1-lvow full on A100 since 12:32, epoch 25 (~14.6k steps) at 15:35. Balance 589.55 at 15:32.
