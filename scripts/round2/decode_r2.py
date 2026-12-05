@@ -13,6 +13,12 @@ Stage `score` (Colab CPU runtime; the arks come from Drive):
           extended upward while the best weight is the largest tried), then applied to dev and test -> D9.
 Hypotheses are normalized with the round-1 normalizer before scoring (as round 1's decode_eval.py).
 Writes exp/<run>/decode/scores_r2.json and replaces this run's rows in results/round2/results_r2.csv.
+
+Extra checkpoints (diagnostics, not results rows):
+  --stage logprobs --ckpt PATH --tag T   log-probs of another checkpoint (path relative to exp/<run>, or absolute,
+                                         e.g. the step-0 init model) into exp/<run>/decode_T/<set>/ark
+  --stage per --tag T                    greedy PER of those log-probs -> exp/<run>/decode_T/per.json (phoneme runs)
+Log-prob shards travel through Drive packed as <set>/ark.tar (scripts/colab/drive_io.sh); they are unpacked here.
 """
 from __future__ import annotations
 
@@ -38,6 +44,34 @@ def write_hyp(p: Path, hyp: dict[str, str]) -> None:
     p.write_text("".join(f"{u}\t{hyp[u]}\n" for u in sorted(hyp)), encoding="utf-8")
 
 
+def p1_init(info: dict, tok: Path, exp: Path) -> Path:
+    """Rebuild a P1 run's init model (as scripts/train.py does; random rows from a seeded generator) and check that
+    its report matches the run's exp/<run>/init_report.json (same loaded/copied/added rows)."""
+    from cat.shared import tokenizer as tknz
+    from persian_asr import whistle
+    assert info["system"] == "P1", "--ckpt init is for P1 runs"
+    init = catrun.DATA / "init" / f"whistle-small_{tok.stem}_s{info['seed']}.pt"
+    if not init.exists():
+        mul = tknz.load(str(catrun.WHISTLE_SMALL.parent / "tokenizer_mul10.tknz"))
+        whistle.make_p1_init(catrun.WHISTLE_SMALL, mul._units, tknz.load(str(tok))._units, init, seed=info["seed"])
+    keys = ("loaded_units", "copied_units", "added_units", "added_row_init")
+    new = json.loads(Path(str(init) + ".json").read_text(encoding="utf-8"))
+    old = json.loads((exp / "init_report.json").read_text(encoding="utf-8"))
+    assert all(new.get(k) == old.get(k) for k in keys), "rebuilt init differs from the run's init_report.json"
+    return init
+
+
+def ensure_arks(ark_dir: Path) -> None:
+    """Unpack <set>/ark.tar (as uploaded from the GPU runtime) unless all 16 shards are already there."""
+    import tarfile
+    tar = ark_dir.with_suffix(".tar")
+    if len(list(ark_dir.glob("decode.*.ark"))) < 16 and tar.exists():
+        with tarfile.open(tar) as t:
+            t.extractall(ark_dir.parent, filter="data")
+    n = len(list(ark_dir.glob("decode.*.ark")))
+    assert n == 16, f"{ark_dir}: {n} log-prob shards, expected 16 (log-probs incomplete?)"
+
+
 def greedy_units(ark_dir: Path, tok_file: Path) -> dict[str, str]:
     """CTC greedy -> space-separated unit names (phones), blank (0) removed, repeats merged."""
     import kaldiio
@@ -57,7 +91,10 @@ def greedy_units(ark_dir: Path, tok_file: Path) -> dict[str, str]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run-id", required=True)
-    ap.add_argument("--stage", choices=["logprobs", "score"], required=True)
+    ap.add_argument("--stage", choices=["logprobs", "score", "per"], required=True)
+    ap.add_argument("--ckpt", help="logprobs: checkpoint (relative to exp/<run> or absolute, or init = the "
+                    "P1 step-0 model); default check/best-3.pt")
+    ap.add_argument("--tag", help="extra checkpoint: outputs go to exp/<run>/decode_<tag>")
     ap.add_argument("--sets", nargs="+", default=["dev", "test"], help="the first set tunes the LM weight")
     ap.add_argument("--results", type=Path, default=ROOT / "results/round2/results_r2.csv")
     a = ap.parse_args()
@@ -68,13 +105,36 @@ def main() -> None:
     V = tknz.load(str(tok)).vocab_size
     phoneme = info["system"] in ("P1", "P0")
 
+    dec = exp / (f"decode_{a.tag}" if a.tag else "decode")
     if a.stage == "logprobs":
-        ckpt = exp / "check" / "best-3.pt"
+        if a.ckpt == "init":  # the step-0 model: P1 init rebuilt exactly as train.py builds it (seeded)
+            ckpt = p1_init(info, tok, exp)
+        else:
+            ckpt = Path(a.ckpt) if a.ckpt else Path("check/best-3.pt")
+            ckpt = ckpt if ckpt.is_absolute() else exp / ckpt
         assert ckpt.exists(), f"{ckpt} missing (training not finished?)"
+        assert a.tag or not a.ckpt, "--ckpt needs --tag (the main decode/ is for best-3.pt only)"
         for s in a.sets:
             t0 = time.time()
-            n = decoding.compute_logprobs(ckpt, V, catrun.DATA / "prep/fa" / s / "feats.scp", exp / "decode" / s / "ark")
-            print(f"{a.run_id} {s}: log-probs for {n} utts in {time.time() - t0:.0f} s (-1 = already present)", flush=True)
+            n = decoding.compute_logprobs(ckpt, V, catrun.DATA / "prep/fa" / s / "feats.scp", dec / s / "ark")
+            print(f"{a.run_id} {s}: log-probs of {ckpt.name} for {n} utts in {time.time() - t0:.0f} s "
+                  f"(-1 = already present)", flush=True)
+        if a.tag:
+            (dec / "ckpt.json").write_text(json.dumps({"ckpt": str(ckpt), "date": time.strftime("%F %T")}))
+        return
+
+    if a.stage == "per":
+        assert phoneme and a.tag, "--stage per is for extra checkpoints (--tag) of phoneme runs"
+        out = {"run_id": a.run_id, "tag": a.tag, **json.loads((dec / "ckpt.json").read_text())}
+        for s in a.sets:
+            ensure_arks(dec / s / "ark")
+            hyp = greedy_units(dec / s / "ark", tok)
+            ref = decoding.read_text(catrun.DATA / "lexicon" / info["lexicon"] / "labels" / f"{s}.phn")
+            write_hyp(dec / s / "greedy_r2.hyp", hyp)
+            out[s] = {"per": metrics_r2.per(ref, hyp), "n_utts": len(hyp),
+                      "empty_hyps": sum(1 for h in hyp.values() if not h.strip())}
+            print(a.run_id, a.tag, s, out[s], flush=True)
+        (dec / "per.json").write_text(json.dumps(out, indent=1))
         return
 
     t0 = time.time()
@@ -88,7 +148,7 @@ def main() -> None:
             "gpu": info["env"]["gpu"], "date": time.strftime("%F")}
     for s in a.sets:
         ark = exp / "decode" / s / "ark"
-        assert len(list(ark.glob("decode.*.ark"))) > 0, f"no log-probs in {ark}: run --stage logprobs first"
+        ensure_arks(ark)
         if phoneme:
             hyp = greedy_units(ark, tok)
             ref = decoding.read_text(catrun.DATA / "lexicon" / info["lexicon"] / "labels" / f"{s}.phn")

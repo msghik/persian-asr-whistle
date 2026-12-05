@@ -1,0 +1,9 @@
+# Decode-only GPU job (gpu_job.sh --decode-only): "RUN_ID|decode_r2.py --stage logprobs args"
+# S2 rerun 10h: dev log-prob shards incomplete on Drive (Drive rateLimitExceeded at the final upload, 2026-12-04)
+fa_S2r_10h_bpe500_id_s0|
+# round-1 S2 full model, re-decoded with the 21,000-word round-2 graphs (approved 2026-12-05)
+fa_S2_full_bpe500_s0|
+# P1 L-G2P 1h, best step 368 of 2,232 (user 2026-12-05): dev PER at step 0 (Whistle-small + reused phone rows,
+# no fine-tuning) and of the single best checkpoint (the main decode uses the best-3 average)
+fa_P1-lg2p_1h_s0|--ckpt init --tag step0 --sets dev
+fa_P1-lg2p_1h_s0|--ckpt check/checkpoint.053e368s.pt --tag best1 --sets dev
