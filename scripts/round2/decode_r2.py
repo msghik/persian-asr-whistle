@@ -69,15 +69,17 @@ def p1_init(info: dict, tok: Path, exp: Path) -> Path:
 
 
 def ensure_arks(ark_dir: Path) -> None:
-    """Unpack <set>/ark.tar (as uploaded from the GPU runtime) unless all 16 shards are already there."""
+    """Make ark_dir hold the 16 complete log-prob shards: if the shards present are not complete (missing, or stale
+    and corrupt - e.g. old loose shards restored from Drive next to a newer verified ark.tar), unpack <set>/ark.tar
+    over them, then check again by reading every shard."""
     import tarfile
     tar = ark_dir.with_suffix(".tar")
-    if len(list(ark_dir.glob("decode.*.ark"))) < 16 and tar.exists():
+    utts = set(decoding.read_text(catrun.DATA / "prep/fa" / ark_dir.parent.name / "text"))
+    if not decoding.arks_complete(ark_dir, utts) and tar.exists():
+        for f in ark_dir.glob("decode.*.ark"):
+            f.unlink()
         with tarfile.open(tar) as t:
             t.extractall(ark_dir.parent, filter="data")
-    n = len(list(ark_dir.glob("decode.*.ark")))
-    assert n == 16, f"{ark_dir}: {n} log-prob shards, expected 16 (log-probs incomplete?)"
-    utts = set(decoding.read_text(catrun.DATA / "prep/fa" / ark_dir.parent.name / "text"))
     assert decoding.arks_complete(ark_dir, utts), f"{ark_dir}: log-prob shards unreadable or incomplete"
 
 

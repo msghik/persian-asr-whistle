@@ -1,3 +1,11 @@
 run_id,gpu,session,start,end,runtime_h,balance_before,balance_after,usage_rate_seen,units_gpu,status
 bench_fa_P1-lg2p_10h_s0,L4,g12041342,2026-12-04T14:00:20,2026-12-04T14:02:03,0.029,737.49,737.49,,-0.01,FAILED vm_setup
 bench_fa_P1-lg2p_10h_s0,L4,g12041402,2026-12-04T14:09:04,2026-12-04T17:26:04,3.283,737.34,727.86,2.73,9.48,DONE; corrected: no CPU VM was alive (driver had subtracted 0.85); ~2.7 h of it idle (hung push)
+fa_P1-lg2p_10h_s0,L4,g1204172850,2026-12-04T17:44:26,2026-12-04T19:53:33,2.152,727.86,722.93,2.73,4.93,DONE; other runtime alive ~0 min
+fa_S2r_10h_bpe500_id_s0,A100,g1204195356,2026-12-04T19:56:46,2026-12-04T21:59:02,2.038,722.93,705.18,9.59,17.74,FAILED vm unreachable; other runtime alive ~2 min
+fa_P1-lvow_10h_s0,L4,g1204215925,2026-12-04T22:02:49,2026-12-05T00:20:29,2.294,705.18,699.04,2.73,6.14,DONE; other runtime alive ~0 min
+fa_P1-lg2p_1h_s0,L4,g1205002052,2026-12-05T00:24:16,2026-12-05T01:50:29,1.437,699.04,695.24,2.73,3.8,DONE; other runtime alive ~0 min
+fa_S2r_1h_bpe500_id_s0,L4,g1205015052,2026-12-05T02:07:19,2026-12-05T04:01:54,1.91,695.24,690.23,2.73,5.01,DONE; other runtime alive ~0 min
+fa_P1-lvow_1h_s0,L4,g1205040217,2026-12-05T04:17:12,2026-12-05T05:45:15,1.468,690.23,686.37,2.73,3.86,DONE; other runtime alive ~0 min
+fa_decode_extra1_s0,L4,g1205073404,2026-12-05T07:34:14,2026-12-05T08:11:52,0.627,671.35,664.09,12.58,1.71,DONE; upload verified; other runtime alive ~28 min; units_gpu computed = runtime x 2.73 (L4 rate measured alone) because the A100 run and CPU runtimes overlapped (balance delta 7.14)
+fa_decode_extra2_s0,L4,g1205093258,2026-12-05T09:43:48,2026-12-05T10:24:26,0.677,648.15,639.49,12.84,1.85,DONE; upload verified; other runtime alive ~24 min; units_gpu computed = runtime x 2.73 (L4 rate measured alone) because the A100 run and CPU runtimes overlapped (balance delta 8.56)
