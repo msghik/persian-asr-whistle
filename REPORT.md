@@ -22,6 +22,10 @@ Mohammad Sadegh Gholizadeh · 2026-11-27
 LM vocabulary 21,052 words; OOV rate 7.82% (dev), 10.38% (test).
 
 > **Round 2 note (2026-12-04).** Round-2 decoding uses a 21,000-word vocabulary, not 21,052: the 52 LM words with no pronunciation in either lexicon (Latin-script words) are removed from the lexicon and the LM (decision D4), identically for all round-2 graphs (S2 rerun BPE, P1, P0). The headline subword-vs-phoneme comparison therefore uses the S2 rerun (same 21,000-word graphs); the round-1 S1/S2 numbers above, and their round-2 re-scoring, used 21,052 words and are secondary.
+>
+> **No-LM column (round 2).** "No LM" is WFST decoding with every word cost 0 (LM weight 0, same lexicon and 21,000-word vocabulary); for phone units nothing then penalises splitting a word into several shorter vocabulary words, so WER can exceed 100% through insertions while CER stays low (e.g. P1 L-G2P 10h dev: WER 179.96, CER 17.35); the S/D/I breakdown and examples are in results/round2/analysis_splits_*.md.
+>
+> **LM weight (round 2).** One dev grid for every system, 0.5 to 1.5 in steps of 0.1 (widened for all systems if any best weight is at an edge); test is decoded once at the dev-best weight.
 
 **Main results** (test WER / CER, %; "ZWNJ ignored" maps ZWNJ to a space in both texts, needed because the 1 h/10 h tokenizers cannot output ZWNJ)
 

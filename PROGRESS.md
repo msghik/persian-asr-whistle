@@ -223,6 +223,27 @@ Rule unchanged: no number is reported unless a run produced it.
 - Scoring (CPU runtime cpu0, scripts/colab/score_job.sh): batch a = the five finished runs (10h first); batch b =
   S2r 10h, the P1-lg2p 1h step-0/best-1 PER, round-1 S2 full re-decoded with the 21,000-word graphs.
 
+### Step 4/5 — user decisions 2026-12-05 (second message) and status
+- **LM weight grid:** one dev grid for every system (S2 rerun, round-1 S2 re-decodes, all P1/P0): 0.5-1.5 step 0.1
+  (decode_r2.py; `--stage lm` re-sweeps only the LM rows). If any system's best weight is at an edge, the grid is
+  widened for all. The scored runs are re-swept on CPU (the first sweeps used 0.2-0.9 extended by 0.2: P1-lg2p 10h
+  and P1-lvow 10h both chose 1.1; S2 full 0.6).
+- **No-LM column kept**, explained in REPORT.md; S/D/I columns added to every text row; split-word analysis and 10
+  examples for both P1 10h systems (scripts/round2/analyze_r2.py splits).
+- **Headline 10h table** on the same grid and graphs (S2 rerun vs P1 L-G2P vs P1 L-vow) and an error comparison
+  S2 rerun vs P1 L-vow (segmentation / OOV / homophone / colloquial / other; analyze_r2.py compare).
+- **Queue lane B** (armed; starts when the P1-lg2p full driver exits): P1-lvow full, P0-lg2p 10h, **P0-lvow 10h
+  (new, approved; same from-scratch schedule as P0-lg2p 10h)**, P0-lg2p full (S1-full schedule). A100 first,
+  reserve check, MD5-verified uploads.
+- **Step 5: handcheck_100.csv DONE** -> Drive `persian_asr/handcheck/handcheck_100.csv` (+ README.txt):
+  100 random test utterances (seed 20261205), 674 words, every word has a pronunciation in both lexicons; columns
+  id, transcript, lg2p, lvow, corrected; phones per word separated by " | " (checked to equal labels/test.phn).
+- Data integrity: 6/16 S2r 10h test log-prob shards on Drive were zero-filled with the right size (written just
+  before the 2026-12-04 VM failure); fixed by full-read validation before reuse and MD5 upload verification;
+  recomputed in fa_decode_extra2_s0.
+- Round-1 S2 full re-decoded with the 21,000-word graphs (old grid): LM dev 22.68 / test 32.18 WER, the same as
+  round 1 with 21,052 words to two decimals.
+
 ### Step 1 — re-score S1/S2 with the D9 metrics (Colab CPU): DONE
 `scripts/round2/rescore_d9.py` -> `results/round2/d9_subword.csv` (restored hypotheses; no retraining or re-decoding).
 - WER and CER equal results.csv. WER with ZWNJ->space equals round 1's ZWNJ-insensitive WER.
