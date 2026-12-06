@@ -48,6 +48,17 @@ FIELDS = ["run_id", "system", "lexicon", "units", "hours", "set", "decoding", "l
           "train_wall_h", "gpu", "date"]
 
 
+def early_stop(sweep: dict[float, float], rises: int = 3) -> bool:
+    """User 2026-12-06: the sweep goes upward from the lowest weight and stops once dev WER has risen for `rises`
+    consecutive weights after the lowest value so far (the last rises+1 values strictly increasing, and the minimum
+    before them). The remaining grid weights are logged as "skipped, past minimum"."""
+    v = list(sweep.values())
+    if len(v) < rises + 1:
+        return False
+    tail = v[-(rises + 1):]
+    return all(b > a for a, b in zip(tail, tail[1:])) and min(v) == min(v[:-rises])
+
+
 def cached_fst_decode(ark_dir: Path, graph: Path, out_dir: Path, lmwt: float) -> dict[str, str]:
     """decoding.fst_decode, reusing out_dir/ac1.0_lm<w>_wip0.0.hyp from an earlier sweep (widened grid: only the new
     weights are decoded) when it is newer than every log-prob shard and the graph and has one line per utterance of
@@ -202,7 +213,7 @@ def main() -> None:
 
     g0 = catrun.DATA / "graph" / "r2" / f"{tok.stem}__flat0"
     for s in (a.sets if a.stage == "score" else []):
-        hyp = {u: normalize(h) for u, h in decoding.fst_decode(exp / "decode" / s / "ark", g0,
+        hyp = {u: normalize(h) for u, h in cached_fst_decode(exp / "decode" / s / "ark", g0,
                                                                exp / "decode" / s / "fst_flat0", 1.0).items()}
         write_hyp(exp / "decode" / s / "nolm_r2.hyp", hyp)
         m = text_metrics(refs[s], hyp)
@@ -216,16 +227,24 @@ def main() -> None:
     grid = parse_grid(a.lmwts)
     sweep: dict[float, float] = {}
     tune_hyps: dict[float, dict[str, str]] = {}
-    for w in grid:
+    skipped: list[float] = []
+    for i, w in enumerate(grid):
         tune_hyps[w] = {u: normalize(h) for u, h in cached_fst_decode(
             exp / "decode" / tune / "ark", g, exp / "decode" / tune / "fst_fa_clean_r2", w).items()}
         sweep[w] = decoding.score(refs[tune], tune_hyps[w])["er"]
         print(f"  {tune} lmwt {w}: WER {sweep[w]:.2f}", flush=True)
+        if early_stop(sweep):
+            skipped = grid[i + 1:]
+            for x in skipped:
+                print(f"  {tune} lmwt {x}: skipped, past minimum", flush=True)
+            break
     best = min(sweep, key=sweep.get)  # ties -> the smaller weight (grid order)
-    edge = best in (grid[0], grid[-1])
+    # an edge best: the lowest grid weight, or the highest one when the sweep was not stopped early
+    edge = best == grid[0] or (best == grid[-1] and not skipped)
     if edge:
         print(f"  WARNING: best LM weight {best} is at the edge of the grid {a.lmwts}: widen it for ALL systems", flush=True)
-    scores["lm"] |= {"grid": a.lmwts, "dev_sweep_wer": sweep, "lm_weight": best, "best_at_grid_edge": edge}
+    scores["lm"] |= {"grid": a.lmwts, "dev_sweep_wer": sweep, "skipped_past_minimum": skipped, "lm_weight": best,
+                     "best_at_grid_edge": edge}
     for s in a.sets:
         hyp = tune_hyps[best] if s == tune else {u: normalize(h) for u, h in cached_fst_decode(
             exp / "decode" / s / "ark", g, exp / "decode" / s / "fst_fa_clean_r2", best).items()}
