@@ -540,3 +540,19 @@ See the end of the plan in the conversation (Colab plan, Drive capacity, GitHub,
 - P1 L-G2P full log-probs verified before scoring (cpu2, fa_score_h_s0): rclone 0 differences vs Drive MD5;
   check_logprobs.py full read: dev COMPLETE, test COMPLETE -> LOGPROBS_VERIFIED; scoring running.
 - Lane B: P1-lvow full on A100 since 12:32, epoch 25 (~14.6k steps) at 15:35. Balance 589.55 at 15:32.
+
+### Status 2026-12-06 06:15
+- Widened grid (0.1-1.5) done for 6 systems; best dev weights, none at an edge: S2r 10h 0.5 (0.4 30.25 / 0.5 29.97 /
+  0.6 30.02), S2 full 0.6, P1-lg2p 10h 1.1, P1-lvow 10h 1.1, P1-lg2p 1h 1.0 (jobs i, j). P1-lg2p full: best 1.1 on
+  0.5-1.5 (job h); 0.1-0.4 pending. Unchanged best weights, so the S2r-vs-P1-lvow comparison of 16:35 (S2r 0.5,
+  P1-lvow 1.1) is already at the final weights.
+- Some sweeps logged "reusing" for 0.2-0.4: hyps from the earlier (pre-decision) sweep restored from the scoring
+  tars, accepted only because newer than every shard and the graph and covering every utterance.
+- All three CPU runtimes disappeared overnight (Colab reclaimed them); job g (S2r 1h, P1-lvow 1h) was lost unfinished,
+  job k never started.
+- User 2026-12-06: run the remaining scoring on the GPU instance (better CPUs), not on separate CPU runtimes. Job
+  fa_score_l_s0 runs niced on the lane-B L4 (12 vCPU) next to P0-lg2p full training: S2r 1h, P1-lvow 1h,
+  P1-lg2p full (lm, 0.1-0.4), P0-lg2p 10h, P0-lvow 10h.
+- Lane B overnight: P1-lvow full DONE 18:20 (A100, 5.817 h, ~57.79 units, upload verified); P0-lg2p 10h DONE 21:02
+  (A100, 2.296 h, ~22.27); P0-lvow 10h DONE 01:29 (L4, A100 unavailable, 4.188 h, ~11.59); P0-lg2p full on L4 since
+  01:57 (A100 "Service Unavailable" x3), epoch 19 at 06:10. Balance 513.10.
