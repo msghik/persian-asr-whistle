@@ -556,3 +556,15 @@ See the end of the plan in the conversation (Colab plan, Drive capacity, GitHub,
 - Lane B overnight: P1-lvow full DONE 18:20 (A100, 5.817 h, ~57.79 units, upload verified); P0-lg2p 10h DONE 21:02
   (A100, 2.296 h, ~22.27); P0-lvow 10h DONE 01:29 (L4, A100 unavailable, 4.188 h, ~11.59); P0-lg2p full on L4 since
   01:57 (A100 "Service Unavailable" x3), epoch 19 at 06:10. Balance 513.10.
+
+### Speed-ups (user, 2026-12-06 14:41)
+- Scoring moved off the L4 (jobs l, m stopped; training affinity reset to all 12 CPUs): P0-lg2p full back to
+  1.19 s/batch (1.50 pinned, 2.29 unpinned, 1.15 alone). The S2r 1h hyps finished on the L4 (no-LM dev+test, dev LM
+  0.1-1.0) were uploaded as exp/fa_S2r_1h_bpe500_id_s0/scoring_r2_partial.tar (MD5 checked) and are reused.
+- Three CPU runtimes, by priority: cpu0 fa_score_n_s0 = S2r 1h, P1-lg2p full (lm); cpu2 fa_score_o_s0 = P1-lvow 1h,
+  P0-lvow 10h; cpu3 fa_score_p_s0 = P1-lvow full, P0-lg2p 10h.
+- Sweep early stop (decode_r2.py early_stop): upward from 0.1; stop once dev WER has risen for 3 consecutive weights
+  after the lowest value so far; the rest of the 0.1-1.5 grid is logged "skipped, past minimum" (scores_r2.json
+  skipped_past_minimum). Best at 0.1 -> widen downward. No-LM decodes are also reused when already present.
+- gpu_units.csv: P1-lvow full 55.79, P0-lg2p 10h 22.02, P0-lvow 10h 11.43 (runtime x measured solo rate; CPU runtimes
+  overlapped).
