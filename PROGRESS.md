@@ -599,7 +599,7 @@ Lease (instance metadata `vendor_data2.chameleon`): site CHI@UC, **lease_end 202
 - Restore from Drive (`scripts/lease/restore.sh`, filters `restore_p{1,2}.filter`): phase 1 = features, 1h/10h/full lists, lexicons, LM, tokenizers, graphs,
   handcheck, round-2 run dirs with log-probs (ark.tar), 34 GB, finished 07:55; phase 2 = checkpoints of P0/P1/S2r/S2-full runs, 52 GB, finished 08:12.
   The loose S2r-10h dev shards (incomplete next to a verified ark.tar) and old S1/S2 round-1 checkpoints were not restored.
-  **MD5**: phase 1: `rclone check` 835/835 files match Drive, 0 differences (`~/joblogs/md5_p1.combined`); phase 2 check: see below.
+  **MD5**: phase 1: `rclone check` 835/835 files match Drive, 0 differences (`~/joblogs/md5_p1.combined`); phase 2: 52/52 checkpoint files match Drive, 0 differences (`~/joblogs/md5_p2.combined`).
 - Restored `prep/fa/*/feats.scp` pointed at `/root/persian_asr_data` (Colab): rewritten **in this machine's copy only** to `/home/cc/persian_asr_data`
   (`scripts/lease/fix_scp.sh`; originals kept as `feats.scp.colab`). **Never sync `prep/` back to Drive from here.**
   Likewise `run_info.json` holds `/root/.../tok/x.tknz`: `decode_r2.py` now takes the tokenizer by file name from `$DATA/tok`.
