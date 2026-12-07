@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import sys
+import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,6 +29,14 @@ def main() -> int:
     for s in a.sets:
         d = catrun.DATA / "exp" / a.run_id / "decode" / s / "ark"
         utts = set(decoding.read_text(catrun.DATA / "prep/fa" / s / "text"))
+        tar = d.with_suffix(".tar")  # runs uploaded after 2026-12-05 keep the shards packed in ark/../ark.tar
+        if tar.exists():
+            print(s, tar.name, tar.stat().st_size, hashlib.md5(tar.read_bytes()).hexdigest(), flush=True)
+            if not decoding.arks_complete(d, utts):
+                for f in d.glob("decode.*.ark"):
+                    f.unlink()
+                with tarfile.open(tar) as t:
+                    t.extractall(d.parent, filter="data")
         for f in sorted(d.glob("decode.*.ark")):
             print(s, f.name, f.stat().st_size, hashlib.md5(f.read_bytes()).hexdigest(), flush=True)
         good = decoding.arks_complete(d, utts)
