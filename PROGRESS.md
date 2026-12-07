@@ -633,3 +633,9 @@ loaded by the P0 scoring job (load average ~17). Existing seed-0 runs on L4: 1.2
 No colab (instruction). Nothing from the Colab job `fa_score_q_s0` (runtime cpu3) was on Drive at 07:56 UTC (no status/log/manifest, no scoring tar);
 its state and the secrets on it are unknown from here (no Colab CLI/token on this machine). Scored here instead; log-probs: full-read check of dev and test COMPLETE.
 Greedy PER dev 12.94 / test 17.45 = the values the Colab session logged. Results are uploaded with the suffix `_local` so a late cpu3 upload cannot be confused with them.
+
+### E. JSA-SPG preparation (2026-12-07) — plan only, no training
+- JSA-SPG code is in CAT master (`egs/JSA-SPG/`, `cat/ctc/train_jsa.py`, `cat/shared/manager_jsa.py`), NOT in our pinned commit. Read from a scratch clone (`~/.claude/jobs/9cfdf36d/tmp/E`, commit bbbcc610).
+- `docs/plan_jsa_persian.md` written with file:line citations. Measured: with letters as CTC G2P input, **63.6%** of full-train utterances are CTC-infeasible for L-vow vs **1.46%** for L-G2P; repeating each input symbol 2x leaves 0.17% (`scripts/round2/ctc_len_check.py`, `results/round2/ctc_len_check.json`).
+- Compute: only a floor is stated (>= 8.3 GPU-h per JSA run from min_step 30000 at the measured 1.0 s/step); the true JSA step time is unmeasured and needs an approved 200-step benchmark.
+- Also this session: REPORT.md/REPORT.pdf (interim, single seed; PDF toolchain in ~/sysroot via `scripts/lease/pdf_deps.sh`, `make_pdf.sh`).
