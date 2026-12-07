@@ -1,0 +1,7 @@
+run_id,system,lexicon,units,hours,set,decoding,lm,lm_weight,wer,wer_zwnj_sp,cer,cer_segfree,per,sub,del,ins,n_ref_words,n_utts,best_step,final_step,stop_reason,train_wall_h,gpu,date
+fa_P0-lg2p_full_s0,P0,lg2p,phones(23),full,dev,greedy,,,,,,,12.94,,,,,10755,35380,40260,step cap,16.62,NVIDIA L4,2026-12-07
+fa_P0-lg2p_full_s0,P0,lg2p,phones(23),full,test,greedy,,,,,,,17.45,,,,,10755,35380,40260,step cap,16.62,NVIDIA L4,2026-12-07
+fa_P0-lg2p_full_s0,P0,lg2p,phones(23),full,dev,nolm (flat0 graph = LM weight 0),none,0,173.02,162.75,22.2,21.18,,48628,143,59205,62405,10755,35380,40260,step cap,16.62,NVIDIA L4,2026-12-07
+fa_P0-lg2p_full_s0,P0,lg2p,phones(23),full,test,nolm (flat0 graph = LM weight 0),none,0,171.96,164.05,25.81,24.99,,59055,391,67129,73606,10755,35380,40260,step cap,16.62,NVIDIA L4,2026-12-07
+fa_P0-lg2p_full_s0,P0,lg2p,phones(23),full,dev,lm,fa_clean,0.9,37.3,33.61,13.68,12.83,,16472,4654,2152,62405,10755,35380,40260,step cap,16.62,NVIDIA L4,2026-12-07
+fa_P0-lg2p_full_s0,P0,lg2p,phones(23),full,test,lm,fa_clean,0.9,48.93,45.6,19.78,18.85,,25485,8154,2380,73606,10755,35380,40260,step cap,16.62,NVIDIA L4,2026-12-07

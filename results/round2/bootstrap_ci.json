@@ -19,6 +19,22 @@
     ]
    }
   },
+  "fa_P0-lg2p_full_s0": {
+   "lm_wer": {
+    "point": 48.93,
+    "ci95": [
+     48.31,
+     49.53
+    ]
+   },
+   "greedy_per": {
+    "point": 17.45,
+    "ci95": [
+     17.16,
+     17.72
+    ]
+   }
+  },
   "fa_P0-lvow_10h_s0": {
    "lm_wer": {
     "point": 67.02,
@@ -295,7 +311,13 @@
   {
    "a": "fa_P0-lg2p_full_s0",
    "b": "fa_P1-lg2p_full_s0",
-   "missing": true
+   "metric": "test LM WER",
+   "diff": 13.89,
+   "ci95": [
+    13.52,
+    14.29
+   ],
+   "p_a_not_worse": 0.0
   }
  ]
 }

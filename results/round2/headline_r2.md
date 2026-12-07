@@ -27,7 +27,7 @@ output vs the run's own lexicon labels. No-LM: every word cost 0 (WER > 100% = w
 | S2 (round-1 model) | 0.6 | 22.68 | **32.18** | 31.68–32.68 | 29.32 | 13.09 | 12.35 | 16278 / 4862 / 2544 | – | 34.98 |
 | P1 L-G2P | 1.1 | 25.78 | **35.04** | 34.48–35.56 | 31.37 | 10.43 | 9.42 | 18130 / 4635 / 3029 | 6.85 | 172.89 |
 | P1 L-vow | 1.1 | 23.37 | **32.59** | 32.06–33.11 | 29.26 | 11.01 | 10.06 | 16895 / 4151 / 2942 | 9.27 | 54.2 |
-| P0 L-G2P | not scored yet | | | | | | | | | |
+| P0 L-G2P | 0.9 | 37.3 | **48.93** | 48.31–49.53 | 45.6 | 19.78 | 18.85 | 25485 / 8154 / 2380 | 17.45 | 171.96 |
 
 ## P0: phone CTC from scratch (no Whistle), 10 h
 
@@ -52,3 +52,4 @@ output vs the run's own lexicon labels. No-LM: every word cost 0 (WER > 100% = w
 | P0 L-G2P 10h | P0 L-vow 10h | +3.92 | +3.52 to +4.29 |
 | P0 L-vow 10h | P1 L-vow 10h | +31.31 | +30.82 to +31.77 |
 | P0 L-G2P 10h | P1 L-G2P 10h | +32.18 | +31.63 to +32.67 |
+| P0 L-G2P full | P1 L-G2P full | +13.89 | +13.52 to +14.29 |

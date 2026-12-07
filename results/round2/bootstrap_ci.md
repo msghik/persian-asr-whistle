@@ -8,6 +8,7 @@ alignment as persian_asr.decoding.score, and the point estimate of every system 
 | system | LM WER | 95% CI | greedy PER | 95% CI |
 |---|---|---|---|---|
 | fa_P0-lg2p_10h_s0 | 70.94 | 70.4–71.45 | 33.99 | 33.68–34.29 |
+| fa_P0-lg2p_full_s0 | 48.93 | 48.31–49.53 | 17.45 | 17.16–17.72 |
 | fa_P0-lvow_10h_s0 | 67.02 | 66.47–67.55 | 36.51 | 36.23–36.78 |
 | fa_P1-lg2p_10h_s0 | 38.76 | 38.21–39.29 | 10.13 | 9.92–10.34 |
 | fa_P1-lg2p_1h_s0 | 47.18 | 46.6–47.72 | 16.49 | 16.26–16.72 |
@@ -33,4 +34,4 @@ alignment as persian_asr.decoding.score, and the point estimate of every system 
 | fa_P0-lg2p_10h_s0 | fa_P0-lvow_10h_s0 | 3.92 | 3.52 to 4.29 | 0.0 |
 | fa_P0-lvow_10h_s0 | fa_P1-lvow_10h_s0 | 31.31 | 30.82 to 31.77 | 0.0 |
 | fa_P0-lg2p_10h_s0 | fa_P1-lg2p_10h_s0 | 32.18 | 31.63 to 32.67 | 0.0 |
-| fa_P0-lg2p_full_s0 | fa_P1-lg2p_full_s0 | not scored | | |
+| fa_P0-lg2p_full_s0 | fa_P1-lg2p_full_s0 | 13.89 | 13.52 to 14.29 | 0.0 |

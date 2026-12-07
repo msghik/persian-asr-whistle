@@ -1,55 +1,36 @@
-# Persian ASR baselines: phoneme-pretrained vs from-scratch subword models (Common Voice 27.0)
+# Persian ASR on Common Voice 27.0: phoneme-based (P1) vs subword (S2) CTC baselines
 
-Mohammad Sadegh Gholizadeh · 2026-11-27
+Mohammad Sadegh Gholizadeh · 2026-12-07
 
-**Summary.** Initializing a subword CTC model from the phoneme-pretrained Whistle-small encoder (S2) instead of training it from scratch (S1) lowers LM-decoded test WER from 99.25 to 61.80 (1 h), 83.26 to 38.85 (10 h) and 52.73 to 32.18 (77.7 h). Next, I plan to build the phoneme baseline with your Persian lexicon and phoneme-label pipeline.
+**Summary.** With the vowelized lexicon L-vow, the phoneme model P1 (Whistle-small + phone CTC, WFST + word 4-gram) has lower test WER than the subword model S2 at 1 h (41.78 vs 62.30) and 10 h (35.71 vs 39.65); at 77.7 h S2 is 0.41 better (32.18 vs 32.59; paired 95% CI -0.71 to -0.09). P1 with L-vow is better than with L-G2P at every size (+5.40 / +3.05 / +2.45 WER for L-G2P − L-vow at 1 h / 10 h / 77.7 h), so the short vowels that L-G2P omits matter. WER on the strict split is high in absolute terms (see below).
 
-**Setup**
+**Setup.** CV 27.0 fa, official dev/test; training pool without any dev/test sentence, text or speaker (1 h: 1,005 utts / 135 speakers; 10 h: 10,080 / 214; 77.7 h: 78,005 / 261; test 10,755 utts, 2,850 speakers). S2, P1: Whistle-small encoder, new output layer (P1: phone units; units missing from Whistle's inventory, added: pʰ); same schedule per size. Decoding: CAT WFST, word 4-gram on the training text, 21,000-word vocabulary for every system, LM weight tuned on dev (grid 0.1–1.5) and applied to test.
 
-- **Data:** CV 27.0 Persian, official dev/test. Training pool: validated ∪ train minus clips whose sentence, normalized text or speaker occurs in dev/test (77.7 h, nested 1 h and 10 h subsets). Text from validated_sentences.tsv because the clip TSVs delete ZWNJ.
-- **Normalization:** Arabic yeh/kaf → Persian yeh/kaf; diacritics, tatweel, punctuation removed; ZWNJ kept inside words; same for all text.
-- **Systems:** S1 = Conformer-CTC with Whistle-small's architecture, from scratch. S2 = Whistle-small encoder + new Persian BPE-500 output layer. Both: same tokenizer and schedule (Adam, lr 3e-5, batch 128, early stopping on a 1 h dev subset).
-- **Toolkit/decoding:** CAT, fp16. Greedy CTC; WFST with a word 4-gram LM (training-pool text), weight tuned on dev only.
+**Test WER %, LM-decoded (95% CI, utterance bootstrap) / segmentation-free CER %** (seed 0 of each system)
 
-**Data card**
+| system | 1 h | 10 h | 77.7 h |
+|---|---|---|---|
+| S2 (Whistle init, BPE-500) | **62.30** (61.81–62.76) / 37.04 | **39.65** (39.16–40.16) / 16.52 | **32.18** (31.68–32.68) / 12.35 |
+| P1 L-G2P (phones) | **47.18** (46.60–47.72) / 16.27 | **38.76** (38.21–39.29) / 11.35 | **35.04** (34.48–35.56) / 9.42 |
+| P1 L-vow (phones) | **41.78** (41.23–42.32) / 15.06 | **35.71** (35.18–36.22) / 11.48 | **32.59** (32.06–33.11) / 10.06 |
 
-| | train 1 h | train 10 h | train full | dev | test |
-|---|---|---|---|---|---|
-| utterances | 1,005 | 10,080 | 78,005 | 10,755 | 10,755 |
-| hours | 1.0 | 10.0 | 77.7 | 12.64 | 14.77 |
-| speakers | 135 | 214 | 261 | 993 | 2,850 |
+From scratch (P0, no Whistle) at 10 h: L-G2P 70.94, L-vow 67.02; L-G2P at 77.7 h: 48.93.
 
-LM vocabulary 21,052 words; OOV rate 7.82% (dev), 10.38% (test).
+**Paired differences, test WER (95% CI):**
 
-> **Round 2 note (2026-12-04).** Round-2 decoding uses a 21,000-word vocabulary, not 21,052: the 52 LM words with no pronunciation in either lexicon (Latin-script words) are removed from the lexicon and the LM (decision D4), identically for all round-2 graphs (S2 rerun BPE, P1, P0). The headline subword-vs-phoneme comparison therefore uses the S2 rerun (same 21,000-word graphs); the round-1 S1/S2 numbers above, and their round-2 re-scoring, used 21,052 words and are secondary.
->
-> **No-LM column (round 2).** "No LM" is WFST decoding with every word cost 0 (LM weight 0, same lexicon and 21,000-word vocabulary); for phone units nothing then penalises splitting a word into several shorter vocabulary words, so WER can exceed 100% through insertions while CER stays low (e.g. P1 L-G2P 10h dev: WER 179.96, CER 17.35); the S/D/I breakdown and examples are in results/round2/analysis_splits_*.md.
->
-> **LM weight (round 2).** One dev grid for every system, 0.5 to 1.5 in steps of 0.1 (widened for all systems if any best weight is at an edge); test is decoded once at the dev-best weight.
+| A − B | 1 h | 10 h | 77.7 h |
+|---|---|---|---|
+| S2 − P1 L-vow | +20.52 (+20.05 to +20.98) | +3.94 (+3.61 to +4.28) | -0.41 (-0.71 to -0.09) |
+| P1 L-G2P − P1 L-vow | +5.40 (+5.04 to +5.76) | +3.05 (+2.76 to +3.33) | +2.45 (+2.18 to +2.75) |
 
-**Main results** (test WER / CER, %; "ZWNJ ignored" maps ZWNJ to a space in both texts, needed because the 1 h/10 h tokenizers cannot output ZWNJ)
+**Caveat:** every number above is one training run per system (seed 0); the CIs cover test-set sampling only, not training variance. Seed repetitions are running.
 
-| system | train | greedy | 4-gram LM | LM WER, ZWNJ ignored |
-|---|---|---|---|---|
-| S1 | 1 h | 99.23 / 94.69 | 99.25 / 94.08 | 99.28 |
-| S2 | 1 h | 76.42 / 32.03 | 61.80 / 35.56 | 58.94 |
-| S1 | 10 h | 89.55 / 56.75 | 83.26 / 63.28 | 81.71 |
-| S2 | 10 h | 50.56 / 15.80 | 38.85 / 16.86 | 35.10 |
-| S1 | 77.7 h | 63.77 / 29.14 | 52.73 / 30.20 | 50.50 |
-| S2 | 77.7 h | 34.97 / 11.05 | 32.18 / 13.09 | 29.33 |
+**L-vow** (vowelized lexicon, 29 phones; L-G2P has 23):
 
-**Schedule check.** Re-running S1 with CAT's own from-scratch recipe schedule gave LM test WER 99.24 at 1 h (vs 99.25) and 84.90 at 10 h (vs 83.26), so the S1–S2 gap is not due to the schedule.
+- *Source, licence:* KaamelDict (Hugging Face MahtaFetrat/KaamelDict, 116,609 headwords) for words it contains, persian-byt5-g2p (trained on KaamelDict) for the rest; both GPL, so the lexicon is kept out of git. No permissive source covered enough words (WikiPron, CC BY-SA: 28% of vocabulary types).
+- *Coverage:* KaamelDict covers 64.3% of the LM word types and 91.5% of LM tokens. Of the 21,000 decoding words, 13,542 (64.5%) come from the dictionary and 7,458 (35.5%) from the G2P model; ties between pronunciations: most probable, else first listed (212 ties, 907 unweighted multi-pronunciation words).
+- *Symbol mapping:* one fixed table into the phone spelling of the lexicons: A→ɒ, a→æ, y→j, j→d͡ʒ, C→t͡ʃ, S→ʃ, Z→ʒ, q→ɣ, ?→ʔ, g→ɡ, p→pʰ, the rest unchanged.
 
-**Polish sanity check.** Whistle's "phoneme PT + subword FT" Polish 1 h procedure, reproduced on CV 27.0 (CV 11.0 is unavailable), gave greedy test WER 66.44 vs 69.50 in the paper. CAT's LM text contains 73.3% of the test sentences: test WER is 15.16 with that LM and 42.11 with those sentences removed, so LM-decoded results under this protocol depend on that coverage.
+**Segmentation errors (test, 10 h, error regions / word errors):** S2 1,187 / 2,272, P1 L-vow 1,675 / 3,218 (same letters as the reference but different spacing or ZWNJ, e.g. می کند vs می‌کند; P1 is worse here). Out-of-vocabulary regions: S2 6,044 / 13,975, P1 5,785 / 13,392; all other categories: S2 12,936, P1 9,675; total word errors S2 29,183, P1 26,285.
 
-**Findings**
-
-- Phoneme pretraining helps at every size; S2 at 10 h (38.85) beats S1 at 77.7 h (52.73).
-- The largest error class is colloquial vs formal spelling (S2 10 h, LM): <bdi>رو</bdi> → <bdi>را</bdi> (153), <bdi>هست</bdi> → <bdi>است</bdi> (55), <bdi>اون</bdi> → <bdi>او</bdi> (53).
-- Ezafe cannot be evaluated from text: only 40 test words carry a written ezafe marker, so phoneme-level labels are needed.
-- The 10.38% test OOV rate limits the word LM: for S2 10 h it lowers WER (50.56 → 38.85) but raises CER (15.80 → 16.86).
-
-**Next steps**
-
-- Phoneme baseline P1 (P0 if time allows) with your lexicon and phoneme-label pipeline, adding output units for missing phonemes.
-- A larger LM text with dev/test sentences excluded; phoneme-level error analysis (short vowels, ezafe).
+**Why absolute WER is high:** the split is strict (no test speaker, sentence or normalized text in training), and 10.38% of test word tokens are outside the word LM's vocabulary, so a word-level decoder cannot output them.
