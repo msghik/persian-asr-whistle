@@ -1,0 +1,36 @@
+# Bootstrap 95% CIs (test)
+
+utterances resampled with replacement (n = all 10,755 test utterances, `--reps` replicates, seed 20261207);
+a replicate's WER = sum of word errors / sum of reference words over the drawn utterances (corpus-level, as the point
+estimate); 95% CI = 2.5th and 97.5th percentiles. Per-utterance errors come from the same text preparation and jiwer
+alignment as persian_asr.decoding.score, and the point estimate of every system is asserted equal to results_r2.csv.
+
+| system | LM WER | 95% CI | greedy PER | 95% CI |
+|---|---|---|---|---|
+| fa_P0-lg2p_10h_s0 | 70.94 | 70.4–71.45 | 33.99 | 33.68–34.29 |
+| fa_P0-lvow_10h_s0 | 67.02 | 66.47–67.55 | 36.51 | 36.23–36.78 |
+| fa_P1-lg2p_10h_s0 | 38.76 | 38.21–39.29 | 10.13 | 9.92–10.34 |
+| fa_P1-lg2p_1h_s0 | 47.18 | 46.6–47.72 | 16.49 | 16.26–16.72 |
+| fa_P1-lg2p_full_s0 | 35.04 | 34.48–35.56 | 6.85 | 6.64–7.05 |
+| fa_P1-lvow_10h_s0 | 35.71 | 35.18–36.22 | 12.72 | 12.5–12.93 |
+| fa_P1-lvow_1h_s0 | 41.78 | 41.23–42.32 | 18.65 | 18.42–18.85 |
+| fa_P1-lvow_full_s0 | 32.59 | 32.06–33.11 | 9.27 | 9.06–9.5 |
+| fa_S2_full_bpe500_s0 | 32.18 | 31.68–32.68 | – | – |
+| fa_S2r_10h_bpe500_id_s0 | 39.65 | 39.16–40.16 | – | – |
+| fa_S2r_1h_bpe500_id_s0 | 62.3 | 61.81–62.76 | – | – |
+
+| A | B | WER A − B | 95% CI | share of replicates with A ≤ B |
+|---|---|---|---|---|
+| fa_S2r_10h_bpe500_id_s0 | fa_P1-lvow_10h_s0 | 3.94 | 3.61 to 4.28 | 0.0 |
+| fa_S2r_10h_bpe500_id_s0 | fa_P1-lg2p_10h_s0 | 0.89 | 0.51 to 1.27 | 0.0 |
+| fa_P1-lg2p_10h_s0 | fa_P1-lvow_10h_s0 | 3.05 | 2.76 to 3.33 | 0.0 |
+| fa_S2r_1h_bpe500_id_s0 | fa_P1-lvow_1h_s0 | 20.52 | 20.05 to 20.98 | 0.0 |
+| fa_S2r_1h_bpe500_id_s0 | fa_P1-lg2p_1h_s0 | 15.12 | 14.6 to 15.58 | 0.0 |
+| fa_P1-lg2p_1h_s0 | fa_P1-lvow_1h_s0 | 5.4 | 5.04 to 5.76 | 0.0 |
+| fa_S2_full_bpe500_s0 | fa_P1-lvow_full_s0 | -0.41 | -0.71 to -0.09 | 0.994 |
+| fa_S2_full_bpe500_s0 | fa_P1-lg2p_full_s0 | -2.86 | -3.18 to -2.54 | 1.0 |
+| fa_P1-lg2p_full_s0 | fa_P1-lvow_full_s0 | 2.45 | 2.18 to 2.75 | 0.0 |
+| fa_P0-lg2p_10h_s0 | fa_P0-lvow_10h_s0 | 3.92 | 3.52 to 4.29 | 0.0 |
+| fa_P0-lvow_10h_s0 | fa_P1-lvow_10h_s0 | 31.31 | 30.82 to 31.77 | 0.0 |
+| fa_P0-lg2p_10h_s0 | fa_P1-lg2p_10h_s0 | 32.18 | 31.63 to 32.67 | 0.0 |
+| fa_P0-lg2p_full_s0 | fa_P1-lg2p_full_s0 | not scored | | |

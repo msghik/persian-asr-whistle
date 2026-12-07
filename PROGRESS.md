@@ -568,3 +568,19 @@ See the end of the plan in the conversation (Colab plan, Drive capacity, GitHub,
   skipped_past_minimum). Best at 0.1 -> widen downward. No-LM decodes are also reused when already present.
 - gpu_units.csv: P1-lvow full 55.79, P0-lg2p 10h 22.02, P0-lvow 10h 11.43 (runtime x measured solo rate; CPU runtimes
   overlapped).
+
+### Status 2026-12-07 ~06:10: all runs trained; 11 of 12 scored; bootstrap CIs; L-vow description
+- Lane B finished: P0-lg2p full DONE 19:30 (L4, 17.558 h, 47.93 units = runtime x 2.73, logged 50.23 with CPU
+  runtimes overlapping; upload verified). No GPU runtime is running.
+- Scoring (CPU): S2r 1h, P1-lg2p full (lm), P1-lvow 1h, P0-lvow 10h, P1-lvow full, P0-lg2p 10h all OK (jobs n, o, p).
+  P0-lg2p full: log-probs verified (rclone 0 differences; check_logprobs.py now unpacks ark.tar first: dev, test
+  COMPLETE), scoring on cpu3 (fa_score_q_s0). Greedy PER dev 12.94 / test 17.45.
+- results/round2/results_r2.csv = merge of the 12 per-job CSVs (scripts/round2/merge_results.py, newest row per
+  run/set/decoding wins); checked against each run's scores_r2.json: every LM row on 0.1:1.5:0.1, weight and WER
+  equal, no best at an edge. Best weights: S2r 10h 0.5, S2r 1h 0.5, S2 full 0.6, P1-lg2p 10h 1.1 / 1h 1.0 / full 1.1,
+  P1-lvow 10h 1.1 / 1h 1.1 / full 1.1, P0-lg2p 10h 0.7, P0-lvow 10h 0.8.
+- Bootstrap CIs (scripts/round2/bootstrap_ci.py, 1,000 utterance resamples, seed 20261207; results/round2/
+  bootstrap_ci.{json,md}); headline tables results/round2/headline_r2.md (scripts/round2/headline_r2.py). The
+  S2r-vs-P1-lvow comparison (analysis_compare_*) is at the final weights (its S+D+I equal the test LM rows).
+- L-vow description: results/round2/lvow_description.md. The bootstrap CIs and the L-vow description were not found
+  among earlier requests in this session; spec chosen as stated to the user (2026-12-06).

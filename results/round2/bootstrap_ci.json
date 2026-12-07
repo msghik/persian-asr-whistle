@@ -1,0 +1,301 @@
+{
+ "method": "utterances resampled with replacement (n = all 10,755 test utterances, `--reps` replicates, seed 20261207);\na replicate's WER = sum of word errors / sum of reference words over the drawn utterances (corpus-level, as the point\nestimate); 95% CI = 2.5th and 97.5th percentiles. Per-utterance errors come from the same text preparation and jiwer\nalignment as persian_asr.decoding.score, and the point estimate of every system is asserted equal to results_r2.csv.",
+ "reps": 1000,
+ "seed": 20261207,
+ "systems": {
+  "fa_P0-lg2p_10h_s0": {
+   "lm_wer": {
+    "point": 70.94,
+    "ci95": [
+     70.4,
+     71.45
+    ]
+   },
+   "greedy_per": {
+    "point": 33.99,
+    "ci95": [
+     33.68,
+     34.29
+    ]
+   }
+  },
+  "fa_P0-lvow_10h_s0": {
+   "lm_wer": {
+    "point": 67.02,
+    "ci95": [
+     66.47,
+     67.55
+    ]
+   },
+   "greedy_per": {
+    "point": 36.51,
+    "ci95": [
+     36.23,
+     36.78
+    ]
+   }
+  },
+  "fa_P1-lg2p_10h_s0": {
+   "lm_wer": {
+    "point": 38.76,
+    "ci95": [
+     38.21,
+     39.29
+    ]
+   },
+   "greedy_per": {
+    "point": 10.13,
+    "ci95": [
+     9.92,
+     10.34
+    ]
+   }
+  },
+  "fa_P1-lg2p_1h_s0": {
+   "lm_wer": {
+    "point": 47.18,
+    "ci95": [
+     46.6,
+     47.72
+    ]
+   },
+   "greedy_per": {
+    "point": 16.49,
+    "ci95": [
+     16.26,
+     16.72
+    ]
+   }
+  },
+  "fa_P1-lg2p_full_s0": {
+   "lm_wer": {
+    "point": 35.04,
+    "ci95": [
+     34.48,
+     35.56
+    ]
+   },
+   "greedy_per": {
+    "point": 6.85,
+    "ci95": [
+     6.64,
+     7.05
+    ]
+   }
+  },
+  "fa_P1-lvow_10h_s0": {
+   "lm_wer": {
+    "point": 35.71,
+    "ci95": [
+     35.18,
+     36.22
+    ]
+   },
+   "greedy_per": {
+    "point": 12.72,
+    "ci95": [
+     12.5,
+     12.93
+    ]
+   }
+  },
+  "fa_P1-lvow_1h_s0": {
+   "lm_wer": {
+    "point": 41.78,
+    "ci95": [
+     41.23,
+     42.32
+    ]
+   },
+   "greedy_per": {
+    "point": 18.65,
+    "ci95": [
+     18.42,
+     18.85
+    ]
+   }
+  },
+  "fa_P1-lvow_full_s0": {
+   "lm_wer": {
+    "point": 32.59,
+    "ci95": [
+     32.06,
+     33.11
+    ]
+   },
+   "greedy_per": {
+    "point": 9.27,
+    "ci95": [
+     9.06,
+     9.5
+    ]
+   }
+  },
+  "fa_S2_full_bpe500_s0": {
+   "lm_wer": {
+    "point": 32.18,
+    "ci95": [
+     31.68,
+     32.68
+    ]
+   }
+  },
+  "fa_S2r_10h_bpe500_id_s0": {
+   "lm_wer": {
+    "point": 39.65,
+    "ci95": [
+     39.16,
+     40.16
+    ]
+   }
+  },
+  "fa_S2r_1h_bpe500_id_s0": {
+   "lm_wer": {
+    "point": 62.3,
+    "ci95": [
+     61.81,
+     62.76
+    ]
+   }
+  }
+ },
+ "pairs": [
+  {
+   "a": "fa_S2r_10h_bpe500_id_s0",
+   "b": "fa_P1-lvow_10h_s0",
+   "metric": "test LM WER",
+   "diff": 3.94,
+   "ci95": [
+    3.61,
+    4.28
+   ],
+   "p_a_not_worse": 0.0
+  },
+  {
+   "a": "fa_S2r_10h_bpe500_id_s0",
+   "b": "fa_P1-lg2p_10h_s0",
+   "metric": "test LM WER",
+   "diff": 0.89,
+   "ci95": [
+    0.51,
+    1.27
+   ],
+   "p_a_not_worse": 0.0
+  },
+  {
+   "a": "fa_P1-lg2p_10h_s0",
+   "b": "fa_P1-lvow_10h_s0",
+   "metric": "test LM WER",
+   "diff": 3.05,
+   "ci95": [
+    2.76,
+    3.33
+   ],
+   "p_a_not_worse": 0.0
+  },
+  {
+   "a": "fa_S2r_1h_bpe500_id_s0",
+   "b": "fa_P1-lvow_1h_s0",
+   "metric": "test LM WER",
+   "diff": 20.52,
+   "ci95": [
+    20.05,
+    20.98
+   ],
+   "p_a_not_worse": 0.0
+  },
+  {
+   "a": "fa_S2r_1h_bpe500_id_s0",
+   "b": "fa_P1-lg2p_1h_s0",
+   "metric": "test LM WER",
+   "diff": 15.12,
+   "ci95": [
+    14.6,
+    15.58
+   ],
+   "p_a_not_worse": 0.0
+  },
+  {
+   "a": "fa_P1-lg2p_1h_s0",
+   "b": "fa_P1-lvow_1h_s0",
+   "metric": "test LM WER",
+   "diff": 5.4,
+   "ci95": [
+    5.04,
+    5.76
+   ],
+   "p_a_not_worse": 0.0
+  },
+  {
+   "a": "fa_S2_full_bpe500_s0",
+   "b": "fa_P1-lvow_full_s0",
+   "metric": "test LM WER",
+   "diff": -0.41,
+   "ci95": [
+    -0.71,
+    -0.09
+   ],
+   "p_a_not_worse": 0.994
+  },
+  {
+   "a": "fa_S2_full_bpe500_s0",
+   "b": "fa_P1-lg2p_full_s0",
+   "metric": "test LM WER",
+   "diff": -2.86,
+   "ci95": [
+    -3.18,
+    -2.54
+   ],
+   "p_a_not_worse": 1.0
+  },
+  {
+   "a": "fa_P1-lg2p_full_s0",
+   "b": "fa_P1-lvow_full_s0",
+   "metric": "test LM WER",
+   "diff": 2.45,
+   "ci95": [
+    2.18,
+    2.75
+   ],
+   "p_a_not_worse": 0.0
+  },
+  {
+   "a": "fa_P0-lg2p_10h_s0",
+   "b": "fa_P0-lvow_10h_s0",
+   "metric": "test LM WER",
+   "diff": 3.92,
+   "ci95": [
+    3.52,
+    4.29
+   ],
+   "p_a_not_worse": 0.0
+  },
+  {
+   "a": "fa_P0-lvow_10h_s0",
+   "b": "fa_P1-lvow_10h_s0",
+   "metric": "test LM WER",
+   "diff": 31.31,
+   "ci95": [
+    30.82,
+    31.77
+   ],
+   "p_a_not_worse": 0.0
+  },
+  {
+   "a": "fa_P0-lg2p_10h_s0",
+   "b": "fa_P1-lg2p_10h_s0",
+   "metric": "test LM WER",
+   "diff": 32.18,
+   "ci95": [
+    31.63,
+    32.67
+   ],
+   "p_a_not_worse": 0.0
+  },
+  {
+   "a": "fa_P0-lg2p_full_s0",
+   "b": "fa_P1-lg2p_full_s0",
+   "missing": true
+  }
+ ]
+}
