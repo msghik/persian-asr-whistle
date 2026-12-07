@@ -16,6 +16,10 @@ version change fails loudly instead of silently mis-patching):
    norm x120; garbage on padded frames). Training with it made dev loss rise from 6.8 to 11.5
    (S2 fa 1h, run moved to exp_invalid/). Fixed: fp32, padded frames zeroed with masked_fill,
    contiguous, autocast off (tests/test_cat_ctc_patch.py).
+3. cat/shared/manager.py (training sampler, CAT @2340970f04 lines 206-213): CAT builds BatchDistSampler without `seed`,
+   so the batch order is randperm(0 + epoch) for every --seed (cat/shared/data.py:585,665). For the seed-variation
+   runs (user decision 2026-12-07) the sampler gets seed = args.seed * 1000003. Seed 0 keeps CAT's order exactly;
+   the large factor keeps seed s from being seed 0 shifted by s epochs (tests/test_cat_seed_patch.py).
 """
 from __future__ import annotations
 
@@ -63,6 +67,17 @@ PATCHES = [
                 loss = self.criterion(
                     logits, labels.to(torch.int), lx.to(torch.int), ly.to(torch.int)
                 )""",
+    ),
+    (
+        "cat/shared/manager.py",
+        """            tr_sampler = data.BatchDistSampler(
+                dataset=tr_set,
+""",
+        """            tr_sampler = data.BatchDistSampler(
+                dataset=tr_set,
+                # persian_asr patch: batch order follows --seed (seed 0 = CAT's original order)
+                seed=args.seed * 1000003,
+""",
     ),
 ]
 

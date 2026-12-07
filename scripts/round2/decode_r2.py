@@ -140,7 +140,9 @@ def main() -> None:
     a = ap.parse_args()
     exp = catrun.DATA / "exp" / a.run_id
     info = json.loads((exp / "run_info.json").read_text())
-    tok = Path(info["tokenizer"])
+    # run_info.json records the absolute path of the machine that trained the run (/root/... on Colab); the same
+    # tokenizer file lives in this machine's DATA/tok (restored from Drive)
+    tok = catrun.DATA / "tok" / Path(info["tokenizer"]).name
     from cat.shared import tokenizer as tknz
     V = tknz.load(str(tok)).vocab_size
     phoneme = info["system"] in ("P1", "P0")

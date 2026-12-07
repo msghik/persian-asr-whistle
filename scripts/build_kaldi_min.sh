@@ -36,9 +36,11 @@ make -j "$NJ" openfst >"$KALDI_DIR/build_openfst.log" 2>&1 || { tail -40 "$KALDI
 # always_inline _mm512_add_ps"); the system package avoids that and saves ~10 min.
 log "tools: system OpenBLAS shim"
 OB_ROOT="$KALDI_DIR/tools/openblas_sys"
-OB_INC=/usr/include/x86_64-linux-gnu/openblas-pthread
-OB_LIB=/usr/lib/x86_64-linux-gnu/openblas-pthread
-[ -f "$OB_INC/cblas.h" ] && [ -f "$OB_LIB/libopenblas.a" ] && [ -f /usr/include/lapacke.h ] || {
+# SYSROOT: prefix holding the unpacked .debs when apt-get install is not allowed (default: the system itself).
+SYSROOT=${SYSROOT:-}
+OB_INC=$SYSROOT/usr/include/x86_64-linux-gnu/openblas-pthread
+OB_LIB=$SYSROOT/usr/lib/x86_64-linux-gnu/openblas-pthread
+[ -f "$OB_INC/cblas.h" ] && [ -f "$OB_LIB/libopenblas.a" ] && [ -f "$SYSROOT/usr/include/lapacke.h" ] || {
     echo "system OpenBLAS not found: apt-get install libopenblas-dev liblapacke-dev"; exit 1; }
 rm -rf "$OB_ROOT" && mkdir -p "$OB_ROOT/include"
 ln -sfn "$OB_LIB" "$OB_ROOT/lib"
@@ -48,7 +50,7 @@ for h in "$OB_INC"/*.h; do ln -sfn "$h" "$OB_ROOT/include/$(basename "$h")"; don
 # ("too few arguments to function stptri_"). Use private copies of the LAPACKE headers
 # without that define (lapacke.h includes "lapack.h" relative to itself, so copy all).
 for h in lapack.h lapacke.h lapacke_config.h lapacke_mangling.h lapacke_utils.h; do
-    [ -f "/usr/include/$h" ] && cp "/usr/include/$h" "$OB_ROOT/include/$h"
+    [ -f "$SYSROOT/usr/include/$h" ] && cp "$SYSROOT/usr/include/$h" "$OB_ROOT/include/$h"
 done
 sed -i 's|^#define LAPACK_FORTRAN_STRLEN_END|/* #define LAPACK_FORTRAN_STRLEN_END  (disabled for Kaldi) */|' "$OB_ROOT/include/lapack.h"
 

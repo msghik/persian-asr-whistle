@@ -67,7 +67,10 @@ def ensure_workspace() -> Path:
         for s in sorted(lang_dir.glob("*")):
             if (s / "feats.scp").exists() and (s / "text").exists():
                 meta[f"{lang_dir.name}_{s.name}"] = {"scp": str(s / "feats.scp"), "trans": str(s / "text")}
-    (ws / "data/metainfo.json").write_text(json.dumps(meta, indent=1))
+    # atomic: scoring (many decode calls) and a training start can run at the same time on one machine
+    tmp = ws / f"data/metainfo.json.{os.getpid()}.tmp"
+    tmp.write_text(json.dumps(meta, indent=1))
+    os.replace(tmp, ws / "data/metainfo.json")
     return ws
 
 

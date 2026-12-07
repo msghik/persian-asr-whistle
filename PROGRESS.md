@@ -584,3 +584,52 @@ See the end of the plan in the conversation (Colab plan, Drive capacity, GitHub,
   S2r-vs-P1-lvow comparison (analysis_compare_*) is at the final weights (its S+D+I equal the test LM rows).
 - L-vow description: results/round2/lvow_description.md. The bootstrap CIs and the L-vow description were not found
   among earlier requests in this session; spec chosen as stated to the user (2026-12-06).
+
+## Chameleon lease (2026-12-07 to 2026-12-10 00:46 UTC): setup, P0 L-G2P full scoring, seed variation
+Instruction 2026-12-07: **no Colab** (this VPS has the GPU). Branch `lease-seeds` (worktree of `round2`); all scripts in `scripts/lease/`.
+Lease (instance metadata `vendor_data2.chameleon`): site CHI@UC, **lease_end 2026-12-10T00:46:00 UTC**, started 2026-12-07 00:10; the disk is wiped at the end.
+
+### A. Setup (done 2026-12-07 ~08:15 UTC)
+- Machine: 1x Quadro RTX 6000 24 GB (Turing, sm_75), driver 560.35.05 / CUDA 12.6 (nvcc 12.6.85), 2x Xeon Gold 6126 = 48 threads, 187 GB RAM,
+  one 223 GB SSD (188 GB free at start), Ubuntu 22.04, passwordless sudo available but **not used** (rule: nothing outside the home directory).
+- No sudo/apt: build dependencies (cmake, OpenBLAS/LAPACKE, automake, sox, gfortran, boost, ...) are `apt-get download`ed and unpacked into
+  `~/sysroot` (`scripts/lease/env.sh`); `build_kaldi_min.sh` got a `SYSROOT` variable for that. Python 3.12 venv `~/venvs/asr` (uv), torch 2.14.1+cu126,
+  CAT @2340970f04 + `scripts/patch_cat.py`, KenLM, webdataset (`scripts/lease/setup_py.sh`).
+- Kaldi minimal build (`tmux kaldi`, 40 jobs): OK in ~11 min (finished 07:25 UTC).
+- Restore from Drive (`scripts/lease/restore.sh`, filters `restore_p{1,2}.filter`): phase 1 = features, 1h/10h/full lists, lexicons, LM, tokenizers, graphs,
+  handcheck, round-2 run dirs with log-probs (ark.tar), 34 GB, finished 07:55; phase 2 = checkpoints of P0/P1/S2r/S2-full runs, 52 GB, finished 08:12.
+  The loose S2r-10h dev shards (incomplete next to a verified ark.tar) and old S1/S2 round-1 checkpoints were not restored.
+  **MD5**: phase 1: `rclone check` 835/835 files match Drive, 0 differences (`~/joblogs/md5_p1.combined`); phase 2 check: see below.
+- Restored `prep/fa/*/feats.scp` pointed at `/root/persian_asr_data` (Colab): rewritten **in this machine's copy only** to `/home/cc/persian_asr_data`
+  (`scripts/lease/fix_scp.sh`; originals kept as `feats.scp.colab`). **Never sync `prep/` back to Drive from here.**
+  Likewise `run_info.json` holds `/root/.../tok/x.tknz`: `decode_r2.py` now takes the tokenizer by file name from `$DATA/tok`.
+- pytest (`scripts/lease/run_tests.sh`, with Whistle-small and the LibriSpeech dummy parquet): **59 passed, 0 skipped**, incl.
+  `test_cat_ctc_patch.py::test_patched_ctc_grad_matches_cpu` on the GPU (fp32 CTC) and the new `test_cat_seed_patch.py`.
+
+### Seed variation: CAT patch 3 (user decision 2026-12-07)
+`cat/shared/manager.py:206`: `BatchDistSampler(...)` is built without `seed`, so the batch order is `randperm(0 + epoch)` for **every** `--seed`
+(`cat/shared/data.py:585,665`); `--seed` alone would change only init of new layers, SpecAugment and dropout. Patch 3 passes `seed=args.seed*1000003`
+(seed 0 = CAT's original order, so the seed-0 runs stay valid; tests in `tests/test_cat_seed_patch.py`). The seed-0 runs were trained on Colab L4/A100,
+seeds 1-2 on the RTX 6000: seed variance is slightly confounded with hardware (state next to mean ± std).
+
+### C. 200-step benchmark (RTX 6000, 2026-12-07 08:00-08:08 UTC)
+`scripts/train.py --system P1 --lang fa --size 10h --lexicon lg2p --seed 1 --bench-steps 200` (effective batch 128, micro 32): checkpoints at steps 100 and 200,
+**1.0 s/step between them (coarse, the watcher polls every 20 s: about ±0.2 s)**; whole segment 280 s for 200 steps incl. start-up. It ran while the CPU was
+loaded by the P0 scoring job (load average ~17). Existing seed-0 runs on L4: 1.25 s/step (10h P1), 1.86 s/step (1h, evaluation every 8 steps).
+**Time estimate** (estimate, not a result; seed-0 final step counts x speed): 10h: S2r ~8,060 steps ≈ 2.2 h each, P1 L-vow ~4,500 ≈ 1.3 h, P1 L-G2P ~4,800 ≈ 1.3 h;
+1h (not benchmarked: ~2,250 steps x ~1.5 s, i.e. the L4 speed scaled by 1.0/1.25) ≈ 0.9 h each; + log-prob passes: **~14 GPU-h for 10 runs**, ~45 h if every run hit its step cap.
+
+### Commands (all in tmux; record of what is running)
+- `tmux kaldi`: `scripts/build_kaldi_min.sh ~/persian_asr_local/tools/kaldi ~/persian_asr_local/tools/CAT 40` (env: `scripts/lease/env.sh`)
+- `tmux restore`: `bash scripts/lease/restore.sh`; MD5: `rclone check gdrive:persian_asr ~/persian_asr_data --filter-from scripts/lease/restore_p1.filter --one-way` (and p2)
+- `tmux score_p0` (B1, P0 L-G2P full, local CPU, same stage/grid/early stop): `scripts/lease/py.sh scripts/round2/decode_r2.py --run-id fa_P0-lg2p_full_s0 --stage score --results results/round2/results_r2_local_p0lg2p_full.csv`
+- `tmux seedq`: `bash scripts/lease/seed_queue.sh` (interleaved: s1 of S2r/P1-lvow/P1-lg2p 10h, then s2, then 1h S2r/P1-lvow s1, s2; failed run -> next)
+- `tmux scoreq`: `bash scripts/lease/score_queue.sh` (decode_r2.py --stage score per run, upload + MD5 check)
+- `tmux logsync`: `bash scripts/lease/sync_logs.sh` (job logs -> Drive `logs/lease/`, copy only)
+- Drive rule used here: `rclone copy` only (nothing deleted). Checkpoints on Drive therefore include every one that existed at a 15-min copy
+  (more than best-3 + latest) until the user decides about deleting the pruned ones (asked 2026-12-07).
+
+### B1 P0 L-G2P full scoring
+No colab (instruction). Nothing from the Colab job `fa_score_q_s0` (runtime cpu3) was on Drive at 07:56 UTC (no status/log/manifest, no scoring tar);
+its state and the secrets on it are unknown from here (no Colab CLI/token on this machine). Scored here instead; log-probs: full-read check of dev and test COMPLETE.
+Greedy PER dev 12.94 / test 17.45 = the values the Colab session logged. Results are uploaded with the suffix `_local` so a late cpu3 upload cannot be confused with them.
