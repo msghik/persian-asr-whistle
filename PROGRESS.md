@@ -645,3 +645,4 @@ Greedy PER dev 12.94 / test 17.45 = the values the Colab session logged. Results
 - Now three independent tmux jobs: `seedq` (train + log-probs, marks `exp/<run>/TRAINED`), `uploadq` (`scripts/lease/upload_queue.sh`, the only checkpoint uploader; `checkpoint.pt` is copied inside Drive from the identical numbered file), `scoreq` (starts at `TRAINED`).
   Restart: `tmux new -d -s NAME 'bash scripts/lease/{seed,upload,score}_queue.sh > ~/joblogs/{seed,upload,score}_queue.out 2>&1'`.
 - `score_queue.sh` logged the exit code of `date` instead of the scoring job (always `rc=0`); fixed.
+- Interim seed results (seeds 0 and 1, 10 h, 15:15 UTC): `results/round2/seed_summary.md`. Final pass once all runs are scored: `bash scripts/lease/finalize.sh` (merge, CIs, seed summary, REPORT.md/pdf, checks, Drive copy + MD5), then commit and push.

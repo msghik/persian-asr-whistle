@@ -90,11 +90,16 @@ def build(date: str) -> str:
             if c["n"]:
                 m = c["test_wer"]
                 L.append(f"| {c['label']} | {c['size']} | {c['n']} | {f2(m['mean'])}" + (f" ± {f2(m['std'])}" if m["std"] is not None else "") + " | "
-                         + " / ".join(f2(c["per_seed"][s]["test_wer"]) if s in c["per_seed"] else "–" for s in (0, 1, 2)) + " |")
+                         + " / ".join(f2(c["per_seed"][s]["test_wer"]) if s in c["per_seed"] else "–" for s in ("0", "1", "2")) + " |")
         L.append("")
+        parts = []
         for o in ss["orderings"]:
-            L.append(f"- {o['name']} at {o['size']}: differences A − B per seed " + " / ".join(f"{o['diff_A_minus_B'][s]:+.2f}" for s in o["seeds"])
-                     + f" → holds for {'every one of' if o['holds_every_seed'] else 'NOT every one of'} the {len(o['seeds'])} seeds.")
+            if len(o["seeds"]) < 2:
+                continue
+            parts.append(f"{o['name'].split(' (')[0]} at {o['size']}: " + " / ".join(f"{o['diff_A_minus_B'][str(s)]:+.2f}" for s in o["seeds"])
+                         + f" ({'holds for every one of' if o['holds_every_seed'] else 'does NOT hold for every one of'} the {len(o['seeds'])} seeds)")
+        L.append("WER difference per seed: " + "; ".join(parts) + ". "
+                 "All other cells, including 77.7 h, are one run (seed 0); the CIs cover test-set sampling only, not training variance.")
         L.append("")
     else:
         L += ["**Caveat:** every number above is one training run per system (seed 0); the CIs cover test-set sampling only, not training variance. "

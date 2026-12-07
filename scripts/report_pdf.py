@@ -15,15 +15,15 @@ import weasyprint
 
 REPO = Path(__file__).resolve().parents[1]
 CSS = """
-@page { size: A4; margin: 2cm; }
-body { font-family: "Noto Serif", "Noto Naskh Arabic", "DejaVu Serif", serif; font-size: 10pt;
+@page { size: A4; margin: 1.5cm 1.6cm; }
+body { font-family: "Noto Serif", "Noto Naskh Arabic", "DejaVu Serif", serif; font-size: 9pt;
        line-height: 1.2; color: #111; }
 h1 { font-size: 13pt; margin: 0 0 1pt 0; line-height: 1.2; }
 h1 + p { margin-top: 0; color: #333; }
 p { margin: 3pt 0; }
 ul { margin: 2pt 0 2pt 0; padding-left: 13pt; }
 li { margin: 0.5pt 0; }
-table { border-collapse: collapse; margin: 2pt 0 2pt 0; font-size: 10pt; }
+table { border-collapse: collapse; margin: 2pt 0 2pt 0; font-size: 8.8pt; }
 th, td { border-bottom: 0.5pt solid #999; padding: 0.6pt 6pt; text-align: right; }
 th:first-child, td:first-child { text-align: left; }
 th { border-bottom: 0.8pt solid #333; font-weight: 600; }
