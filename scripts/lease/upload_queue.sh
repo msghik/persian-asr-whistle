@@ -28,6 +28,7 @@ upload() {
 last=0
 while true; do
   running=0; pgrep -f "seed_queue\.sh" >/dev/null && running=1      # read before the scan: a run finished after it is seen next pass
+  bash "$REPO/scripts/lease/prune_local.sh" >> "$LOG" 2>&1
   todo=0; training=""
   for e in "$DATA"/exp/fa_*_s[12]; do
     r=$(basename "$e")

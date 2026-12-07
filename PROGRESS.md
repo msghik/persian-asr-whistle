@@ -646,3 +646,9 @@ Greedy PER dev 12.94 / test 17.45 = the values the Colab session logged. Results
   Restart: `tmux new -d -s NAME 'bash scripts/lease/{seed,upload,score}_queue.sh > ~/joblogs/{seed,upload,score}_queue.out 2>&1'`.
 - `score_queue.sh` logged the exit code of `date` instead of the scoring job (always `rc=0`); fixed.
 - Interim seed results (seeds 0 and 1, 10 h, 15:15 UTC): `results/round2/seed_summary.md`. Final pass once all runs are scored: `bash scripts/lease/finalize.sh` (merge, CIs, seed summary, REPORT.md/pdf, checks, Drive copy + MD5), then commit and push.
+
+### C. Disk full and recovery (2026-12-07 20:37 UTC)
+- The root disk filled up (an S2 run needs 16-18 GB with log-probs, their tar and lattices; nothing checked the free space). `fa_S2r_1h_bpe500_id_s2` and `fa_P1-lvow_1h_s2` failed at the start of training; scoring of `fa_S2r_1h_bpe500_id_s1` and `fa_P1-lvow_1h_s1` aborted. The six 10h seed runs were already scored and MD5-verified on Drive.
+- Recovery: the two failed runs were deleted locally and restarted from scratch (no resume from the truncated checkpoint); the aborted decode was deleted and restarted; the log-probs of `fa_P1-lvow_1h_s1` were recomputed (its checkpoints pass the zip CRC test). Nothing was deleted on Drive.
+- New: `prune_local.sh` (after a run is scored and MD5-verified on Drive, its local log-probs and lattices go; Drive keeps `ark.tar`), training waits for 20 GB free, the watcher alerts below 8 GB, packing errors now fail the run. Scoring has 3 lanes.
+- Restart everything: `bash scripts/lease/start_queues.sh`, then `LANES=3 bash scripts/lease/watch_health.sh`.

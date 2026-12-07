@@ -28,11 +28,14 @@ RUNS=(
 for spec in "${RUNS[@]}"; do
   r=${spec%%|*}; args=${spec#*|}; e=$DATA/exp/$r
   { [ -f "$e/TRAINED" ] || [ -f "$e/UPLOAD_VERIFIED" ]; } && { say "$r: already trained"; continue; }
+  while [ "$(df --output=avail -BG / | tail -1 | tr -dc 0-9)" -lt 20 ]; do say "$r: WAITING, less than 20 GB free"; sleep 600; done
   say "$r: start ($args)"
   mkdir -p "$e"
   $PY scripts/train.py $args >> "$HOME/joblogs/train_$r.log" 2>&1; rc=$?
   [ $rc -eq 0 ] && { $PY scripts/round2/decode_r2.py --run-id "$r" --stage logprobs >> "$HOME/joblogs/train_$r.log" 2>&1; rc=$?; }
   if [ $rc -ne 0 ]; then say "$r: FAILED rc=$rc (see ~/joblogs/train_$r.log); next run"; continue; fi
-  pack_arks "$e"; touch "$e/TRAINED"; say "$r: trained + log-probs ok (upload_queue.sh uploads it)"
+  for s in dev test; do { tar -cf "$e/decode/$s/ark.tar.tmp" -C "$e/decode/$s" ark && mv "$e/decode/$s/ark.tar.tmp" "$e/decode/$s/ark.tar"; } || rc=1; done
+  if [ $rc -ne 0 ]; then say "$r: FAILED packing the log-probs; next run"; continue; fi
+  touch "$e/TRAINED"; say "$r: trained + log-probs ok (upload_queue.sh uploads it)"
 done
 say "QUEUE PASS DONE"

@@ -7,6 +7,7 @@ export DATA=$HOME/persian_asr_data PERSIAN_ASR_DATA=$HOME/persian_asr_data
 LOG=$HOME/joblogs/score_queue.log
 IDS=(fa_S2r_10h_bpe500_id_s1 fa_P1-lvow_10h_s1 fa_P1-lg2p_10h_s1 fa_S2r_10h_bpe500_id_s2 fa_P1-lvow_10h_s2 fa_P1-lg2p_10h_s2
      fa_S2r_1h_bpe500_id_s1 fa_P1-lvow_1h_s1 fa_S2r_1h_bpe500_id_s2 fa_P1-lvow_1h_s2)
+[ $# -gt 0 ] && IDS=("$@")        # several lanes can run at once, each with its own runs (16 decoding jobs per lane)
 for r in "${IDS[@]}"; do
   e=$DATA/exp/$r
   until [ -f "$e/TRAINED" ] || [ -f "$e/UPLOAD_VERIFIED" ] || [ -f "$e/decode/scores_r2.json" ]; do
@@ -22,4 +23,4 @@ for r in "${IDS[@]}"; do
   grep -qF "[upload_scoring] $r ok=1" "$LOG" && continue
   [ -f "$e/decode/scores_r2.json" ] && bash "$REPO/scripts/lease/upload_scoring.sh" "$r" "$csv" >> "$LOG" 2>&1
 done
-echo "[score $(date '+%F %T')] ALL DONE" >> "$LOG"
+echo "[score $(date '+%F %T')] ALL DONE (lane: ${IDS[*]})" >> "$LOG"
