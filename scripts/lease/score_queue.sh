@@ -9,7 +9,7 @@ IDS=(fa_S2r_10h_bpe500_id_s1 fa_P1-lvow_10h_s1 fa_P1-lg2p_10h_s1 fa_S2r_10h_bpe5
      fa_S2r_1h_bpe500_id_s1 fa_P1-lvow_1h_s1 fa_S2r_1h_bpe500_id_s2 fa_P1-lvow_1h_s2)
 for r in "${IDS[@]}"; do
   e=$DATA/exp/$r
-  until [ -f "$e/UPLOAD_VERIFIED" ] || [ -f "$e/decode/scores_r2.json" ]; do
+  until [ -f "$e/TRAINED" ] || [ -f "$e/UPLOAD_VERIFIED" ] || [ -f "$e/decode/scores_r2.json" ]; do
     pgrep -f seed_queue.sh >/dev/null || { echo "[score $(date +%T)] queue not running and $r not ready; skipping" >> "$LOG"; continue 2; }
     sleep 60
   done
@@ -17,8 +17,9 @@ for r in "${IDS[@]}"; do
   if [ ! -f "$e/decode/scores_r2.json" ]; then
     echo "[score $(date '+%F %T')] $r start" >> "$LOG"
     nice -n 5 bash "$REPO/scripts/lease/py.sh" scripts/round2/decode_r2.py --run-id "$r" --stage score --results "$csv" > "$HOME/joblogs/score_$r.log" 2>&1
-    echo "[score $(date '+%F %T')] $r rc=$?" >> "$LOG"
+    rc=$?; echo "[score $(date '+%F %T')] $r rc=$rc" >> "$LOG"
   fi
+  grep -qF "[upload_scoring] $r ok=1" "$LOG" && continue
   [ -f "$e/decode/scores_r2.json" ] && bash "$REPO/scripts/lease/upload_scoring.sh" "$r" "$csv" >> "$LOG" 2>&1
 done
 echo "[score $(date '+%F %T')] ALL DONE" >> "$LOG"
