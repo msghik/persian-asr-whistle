@@ -1,0 +1,50 @@
+{
+ "lg2p/train_full": {
+  "utts_checked": 77976,
+  "utts_with_word_not_in_lexicon": 29,
+  "utts_violating_ctc": 1138,
+  "pct_violating": 1.46,
+  "pct_violating_if_input_repeated_2x": 0.0,
+  "pct_violating_if_input_repeated_3x": 0.0,
+  "phones_per_input_symbol_p50": 0.833,
+  "p90": 0.923,
+  "p99": 1.1,
+  "max": 1.75
+ },
+ "lg2p/test": {
+  "utts_checked": 10741,
+  "utts_with_word_not_in_lexicon": 14,
+  "utts_violating_ctc": 127,
+  "pct_violating": 1.18,
+  "pct_violating_if_input_repeated_2x": 0.0,
+  "pct_violating_if_input_repeated_3x": 0.0,
+  "phones_per_input_symbol_p50": 0.833,
+  "p90": 0.909,
+  "p99": 1.053,
+  "max": 1.6
+ },
+ "lvow/train_full": {
+  "utts_checked": 77976,
+  "utts_with_word_not_in_lexicon": 29,
+  "utts_violating_ctc": 49621,
+  "pct_violating": 63.64,
+  "pct_violating_if_input_repeated_2x": 0.17,
+  "pct_violating_if_input_repeated_3x": 0.0,
+  "phones_per_input_symbol_p50": 1.04,
+  "p90": 1.182,
+  "p99": 1.5,
+  "max": 2.0
+ },
+ "lvow/test": {
+  "utts_checked": 10741,
+  "utts_with_word_not_in_lexicon": 14,
+  "utts_violating_ctc": 6738,
+  "pct_violating": 62.73,
+  "pct_violating_if_input_repeated_2x": 0.14,
+  "pct_violating_if_input_repeated_3x": 0.0,
+  "phones_per_input_symbol_p50": 1.034,
+  "p90": 1.156,
+  "p99": 1.4,
+  "max": 2.0
+ }
+}

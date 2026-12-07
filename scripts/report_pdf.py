@@ -36,9 +36,9 @@ def main() -> None:
     out = Path(sys.argv[2]) if len(sys.argv) > 2 else REPO / "REPORT.pdf"
     body = markdown.markdown(src.read_text(encoding="utf-8"), extensions=["tables"])
     html = f'<!doctype html><html lang="en"><head><meta charset="utf-8"><style>{CSS}</style></head><body>{body}</body></html>'
-    weasyprint.HTML(string=html).write_pdf(out)
-    info = subprocess.run(["pdfinfo", str(out)], capture_output=True, text=True).stdout
-    pages = int(next(l.split()[-1] for l in info.splitlines() if l.startswith("Pages:")))
+    doc = weasyprint.HTML(string=html).render()   # page count from the renderer itself (no pdfinfo needed)
+    doc.write_pdf(out)
+    pages = len(doc.pages)
     print(f"{out}: {pages} page(s)")
     sys.exit(0 if pages == 1 else 1)
 
