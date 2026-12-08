@@ -696,3 +696,9 @@ The resume path on Colab was used before for seed-0 runs; resuming one of these 
   5. If the labels are already right, copy `lvow` into `corrected`. An **empty** cell means "not checked", not "correct".
   6. Label error rate = errors / corrected phones x 100 per lexicon, by type (missing æ/e/o, j vs i, o vs u/v, ezafe, other).
 - Tested 2026-12-08 on a synthetic copy (corrected = lvow, one added ezafe, one `?` word, two empty rows): L-vow 1 error (the ezafe), 1 word excluded, 2 rows not checked, as planted. These are test values, not results.
+
+### Drive cleanup (user-approved, 2026-12-08 06:25 UTC)
+- `scripts/lease/drive_cleanup_plan.py` lists surplus numbered checkpoints of finished runs (keeps best-3, latest, best-3.pt, checkpoint.pt, checkpoint.list and any checkpoint named in results, reports or scoring outputs). 21 finished runs with numbered checkpoints were checked; only one had a surplus.
+- Moved to the Drive **trash** (recoverable for 30 days): `exp/fa_P1-lg2p_10h_s1/check/checkpoint.{026e1975s,030e2291s,042e3239s,046e3555s}.pt`, 4 x 1,080,310,781 B = 4.32 GB. List with MD5s: `~/joblogs/drive_cleanup_20261208/plan.tsv` (also on Drive, `logs/lease/`). The 20 files of the run's manifest were MD5-checked again afterwards: all match. Trashed files count against the quota until the trash is emptied.
+- `exp/bench_fa_P1-lg2p_10h_s0` (2.2 GB, speed benchmark) was not touched. The 15-min sync leaves surplus checkpoints of the second-batch runs on Drive again.
+- `for_mohammad/` on Drive holds `plan_jsa_persian.md` and `REPORT.pdf`; `finalize.sh` refreshes both.

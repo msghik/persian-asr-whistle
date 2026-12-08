@@ -25,7 +25,7 @@ def rclone(*a):
 L = [x for x in json.loads(rclone("lsjson", "-R", "--files-only", "--hash", f"{REMOTE}/exp"))]
 size = {x["Path"]: x for x in L}
 assert len(size) == len(L), "duplicate names on Drive"
-NUM = re.compile(r"(fa_[^/]+)/check/(checkpoint\.\d+e\d+s\.pt)$")
+NUM = re.compile(r"^(fa_[^/]+)/check/(checkpoint\.\d+e\d+s\.pt)$")
 
 # names referenced anywhere in results / report / scoring outputs: (file text) -> checkpoint names, with or without a run id
 ref_files = [p for p in repo.glob("results/**/*") if p.suffix in (".csv", ".json", ".md", ".txt")] + list(repo.glob("*REPORT*.md")) + list(repo.glob("RESULTS*.md"))
