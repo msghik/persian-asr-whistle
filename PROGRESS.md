@@ -707,3 +707,9 @@ The resume path on Colab was used before for seed-0 runs; resuming one of these 
 - The 15-min checkpoint copy (`ckptsync`) and the log copy (`logsync`) are stopped; a restart does not start the checkpoint copy unless `CKPTSYNC=1` is set. Until `fa_S2_full_bpe500_s1` finishes, Drive holds an older checkpoint of it (step 15,860 or later).
 - `uploadq` still uploads and MD5-checks each run once, after its training has finished. At the end also copy the logs: `rclone copy ~/joblogs gdrive:persian_asr/logs/lease`.
 - If a run is still unfinished near the lease end, run `bash scripts/lease/ckpt_sync.sh --once` before 2026-12-10 00:46 UTC (allow 1-2 h: Drive is slow), then use the Colab resume commands above.
+
+### C2. DONE (2026-12-08 23:23 UTC): all 4 second-batch runs trained (early stop, one uninterrupted segment each), scored, MD5-verified on Drive
+- No run needs resuming: the "RESUME ON COLAB" section above is kept for reference only.
+- Test LM WER: P1 L-G2P 1h 47.34 ± 0.35 (3 seeds); 77.7 h, 2 seeds: S2 32.25 ± 0.11 (32.18 / 32.33), P1 L-vow 32.58 ± 0.01 (32.59 / 32.57). S2 − P1 L-vow at 77.7 h: −0.41 / −0.24, same sign for both seeds, but small and only two seeds.
+- `results_r2.csv`: 156 rows, 26 runs; `REPORT.md`/`REPORT.pdf`: 91 table checks, 0 mismatches; pytest 59 passed. Copies on Drive: `results/`, `for_mohammad/`.
+- Open: D (filled `handcheck_100.csv`), E (decision on `docs/plan_jsa_persian.md`). The machine is idle; the lease ends 2026-12-10 00:46 UTC.

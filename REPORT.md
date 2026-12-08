@@ -32,11 +32,11 @@ From scratch (P0, no Whistle) at 10 h: L-G2P 70.94, L-vow 67.02; L-G2P at 77.7 h
 | P1 L-G2P | 10h | 3 | 38.83 ± 0.11 | 38.76 / 38.77 / 38.96 |
 | S2 rerun (BPE500, Whistle init) | 1h | 3 | 62.37 ± 1.37 | 62.30 / 63.77 / 61.04 |
 | P1 L-vow | 1h | 3 | 41.80 ± 0.03 | 41.78 / 41.83 / 41.79 |
-| P1 L-G2P | 1h | 1 | 47.18 | 47.18 / – / – |
-| S2 (BPE500, Whistle init) | 77.7h | 1 | 32.18 | 32.18 / – / – |
-| P1 L-vow | 77.7h | 1 | 32.59 | 32.59 / – / – |
+| P1 L-G2P | 1h | 3 | 47.34 ± 0.35 | 47.18 / 47.74 / 47.09 |
+| S2 (BPE500, Whistle init) | 77.7h | 2 | 32.25 ± 0.11 | 32.18 / 32.33 / – |
+| P1 L-vow | 77.7h | 2 | 32.58 ± 0.01 | 32.59 / 32.57 / – |
 
-WER difference per seed: S2 worse than P1 L-vow at 10h: +3.94 / +3.44 / +3.76 (holds for every one of the 3 seeds); S2 worse than P1 L-vow at 1h: +20.52 / +21.94 / +19.25 (holds for every one of the 3 seeds); P1 L-G2P worse than P1 L-vow at 10h: +3.05 / +3.01 / +3.49 (holds for every one of the 3 seeds). Still one run (seed 0) in this table: P1 L-G2P at 1h, S2 (BPE500, Whistle init) at 77.7h, P1 L-vow at 77.7h. Cells not in this table are one run (seed 0); the CIs cover test-set sampling only, not training variance.
+WER difference per seed: S2 worse than P1 L-vow at 10h: +3.94 / +3.44 / +3.76 (holds for every one of the 3 seeds); S2 worse than P1 L-vow at 1h: +20.52 / +21.94 / +19.25 (holds for every one of the 3 seeds); P1 L-G2P worse than P1 L-vow at 10h: +3.05 / +3.01 / +3.49 (holds for every one of the 3 seeds); P1 L-G2P worse than P1 L-vow at 1h: +5.40 / +5.91 / +5.30 (holds for every one of the 3 seeds); S2 better than P1 L-vow at 77.7h: -0.41 / -0.24 (holds for every one of the 2 seeds). Cells not in this table are one run (seed 0); the CIs cover test-set sampling only, not training variance.
 
 **L-vow** (vowelized lexicon, 29 phones; L-G2P has 23):
 
