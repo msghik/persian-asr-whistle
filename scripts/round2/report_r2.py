@@ -132,7 +132,7 @@ def build(date: str) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--date", default="2026-12-07")
+    ap.add_argument("--date", default="2026-12-08")
     ap.add_argument("--out", type=Path, default=ROOT / "REPORT.md")
     a = ap.parse_args()
     text = build(a.date)

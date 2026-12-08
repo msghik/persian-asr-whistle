@@ -1,6 +1,6 @@
 # Persian ASR on Common Voice 27.0: phoneme-based (P1) vs subword (S2) CTC baselines
 
-Mohammad Sadegh Gholizadeh · 2026-12-07
+Mohammad Sadegh Gholizadeh · 2026-12-08
 
 **Summary.** With the vowelized lexicon L-vow, the phoneme model P1 (Whistle-small + phone CTC, WFST + word 4-gram) has lower test WER than the subword model S2 at 1 h (41.78 vs 62.30) and 10 h (35.71 vs 39.65); at 77.7 h S2 is 0.41 better (32.18 vs 32.59; paired 95% CI -0.71 to -0.09). P1 with L-vow is better than with L-G2P at every size (+5.40 / +3.05 / +2.45 WER for L-G2P − L-vow at 1 h / 10 h / 77.7 h), so the short vowels that L-G2P omits matter. WER on the strict split is high in absolute terms (see below).
 
