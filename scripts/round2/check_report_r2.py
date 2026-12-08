@@ -64,10 +64,11 @@ for line in text.splitlines():
             chk(f"{ra}-{rb} ci", (m.group(2), m.group(3)), (f"{p['ci95'][0]:+.2f}", f"{p['ci95'][1]:+.2f}"))
             wa, wb = float(rows[(ra, "test", "lm")]["wer"]), float(rows[(rb, "test", "lm")]["wer"])
             chk(f"{ra}-{rb} diff = WER_A - WER_B", m.group(1), f"{wa - wb:+.2f}")
-    m = re.match(r"\| (S2 rerun \(BPE500, Whistle init\)|P1 L-vow|P1 L-G2P) \| (1h|10h) \| (\d) \| ([\d.]+)( ± ([\d.]+))? \| ([\d. /–]+) \|$", line)
+    m = re.match(r"\| (S2 rerun \(BPE500, Whistle init\)|S2 \(BPE500, Whistle init\)|P1 L-vow|P1 L-G2P) \| (1h|10h|77\.7h) \| (\d) \| ([\d.]+)( ± ([\d.]+))? \| ([\d. /–]+) \|$", line)
     if m:   # seed table: recompute mean and std from the per-run rows
-        key = {"S2 rerun (BPE500, Whistle init)": "fa_S2r_{h}_bpe500_id_s{s}", "P1 L-vow": "fa_P1-lvow_{h}_s{s}", "P1 L-G2P": "fa_P1-lg2p_{h}_s{s}"}[m.group(1)]
-        v = [float(rows[(key.format(h=m.group(2), s=s), "test", "lm")]["wer"]) for s in range(3) if (key.format(h=m.group(2), s=s), "test", "lm") in rows]
+        key = {"S2 rerun (BPE500, Whistle init)": "fa_S2r_{h}_bpe500_id_s{s}", "S2 (BPE500, Whistle init)": "fa_S2_{h}_bpe500_s{s}", "P1 L-vow": "fa_P1-lvow_{h}_s{s}", "P1 L-G2P": "fa_P1-lg2p_{h}_s{s}"}[m.group(1)]
+        h = {"77.7h": "full"}.get(m.group(2), m.group(2))
+        v = [float(rows[(key.format(h=h, s=s), "test", "lm")]["wer"]) for s in range(3) if (key.format(h=h, s=s), "test", "lm") in rows]
         chk(f"seed n {m.group(1)} {m.group(2)}", int(m.group(3)), len(v))
         chk(f"seed mean {m.group(1)} {m.group(2)}", m.group(4), f2(st.fmean(v)))
         if len(v) > 1:

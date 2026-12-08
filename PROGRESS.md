@@ -657,3 +657,42 @@ Greedy PER dev 12.94 / test 17.45 = the values the Colab session logged. Results
 - Tables: `results/round2/seed_summary.md`, per-run rows in `results/round2/results_r2.csv` (132 rows, 22 runs), report: `REPORT.md` / `REPORT.pdf` (82 table checks, 0 mismatches; pytest 59 passed).
 - Every ordering asked for holds for all 3 seeds: S2 worse than P1 L-vow at 1 h and 10 h, P1 L-G2P worse than P1 L-vow at 10 h. Not repeated with seeds: L-G2P at 1 h and everything at 77.7 h.
 - Open: D (hand-check scoring) waits for the filled `handcheck_100.csv`; E (`docs/plan_jsa_persian.md`) waits for approval, no JSA training was started.
+
+### C2. Second batch of seed runs (user decisions 2026-12-08)
+- Queue order (one GPU): `fa_P1-lg2p_1h_s1`, `fa_P1-lg2p_1h_s2`, `fa_S2_full_bpe500_s1`, `fa_P1-lvow_full_s1`; started 2026-12-08 05:33 UTC. Same configs and protocol; each run is scored on CPU when its log-probs are ready.
+- `fa_S2_full_bpe500_s1` uses `--system S2` (not S2r): that is the seed-0 command, and at full size it already uses the ZWNJ-keeping tokenizer `fa_full_bpe500_id`. S2 full seed 0 was trained on an RTX 6000, the other seed-0 runs of the table on Colab.
+- `scripts/lease/ckpt_sync.sh` (tmux `ckptsync`): every 15 min the run in training is copied to Drive (best-3 + latest checkpoints, a matching checkpoint.list, configs, pkl, log) = everything a resume needs. Log `~/joblogs/ckpt_sync.log`. Free-space checks: training waits below 20 GB, watcher alerts below 8 GB, `prune_local.sh` runs in `uploadq`.
+- Restart on this machine: `bash scripts/lease/start_queues.sh`, then `LANES=3 bash scripts/lease/watch_health.sh`. Final pass: `bash scripts/lease/finalize.sh`.
+
+### RESUME ON COLAB (lease ends 2026-12-10 00:46 UTC, the disk is wiped)
+Run on the VPS that has the `colab` CLI, from a checkout of branch **`lease-seeds`** (not `round2`: only `lease-seeds` has CAT patch 3, the seeded batch order, without which seed 1 would see seed 0's batch order).
+A run is finished if Drive has `exp/<run>/check/best-3.pt` and `exp/<run>/decode/{dev,test}/ark.tar`; it is scored if Drive has `exp/<run>/decode/scores_r2.json`. `gpu_run.sh` restores the run from Drive, resumes from the newest checkpoint, computes the log-probs, uploads, verifies and releases the runtime. Run only the lines that are still needed, one at a time:
+```
+git fetch origin && git checkout lease-seeds && git pull
+bash scripts/colab/gpu_run.sh A100,L4 fa_P1-lg2p_1h_s1     -- --system P1 --lang fa --size 1h   --lexicon lg2p --seed 1
+bash scripts/colab/gpu_run.sh A100,L4 fa_P1-lg2p_1h_s2     -- --system P1 --lang fa --size 1h   --lexicon lg2p --seed 2
+bash scripts/colab/gpu_run.sh A100,L4 fa_S2_full_bpe500_s1 -- --system S2 --lang fa --size full --seed 1
+bash scripts/colab/gpu_run.sh A100,L4 fa_P1-lvow_full_s1   -- --system P1 --lang fa --size full --lexicon lvow --seed 1
+```
+Scoring on a Colab CPU runtime (`S` = session name; list only the unscored runs):
+```
+colab new -s S && bash scripts/colab/cx.sh push S && bash scripts/colab/cx.sh secrets S
+bash scripts/colab/cx.sh bg S fa_score_seeds2 'bash /content/persian-asr-whistle/scripts/colab/score_job.sh fa_score_seeds2 "fa_S2_full_bpe500_s1|score" "fa_P1-lvow_full_s1|score"'
+bash scripts/colab/cx.sh tail S fa_score_seeds2     # when DONE: copy Drive results/round2/results_r2_fa_score_seeds2.csv to results/round2/, then
+bash scripts/colab/cx.sh wipe S && colab stop -s S
+```
+Notes: a resumed run loses the `segments`/wall-time entry of the first machine in `run_info.json` (it is written only at the end of a segment) and is then trained on mixed hardware: say so in the report.
+The resume path on Colab was used before for seed-0 runs; resuming one of these lease runs on Colab has not been tested.
+
+### D. Hand-check scoring: how to run it (CPU only, any machine; needs only Python 3.10+ and this repo, no venv, no GPU, no Kaldi)
+- Sheet: Drive `persian_asr/handcheck/handcheck_100.csv` (100 utterances; columns id, transcript, lg2p, lvow, corrected). The audio of a row is `persian_asr/handcheck_audio/<id>.mp3` (100 of 100 present). **Correction:** the sheet on Drive has no `audio_file` column, although an earlier note above says so; the scorer does not need it.
+- Run: `rclone copy gdrive:persian_asr/handcheck/handcheck_100.csv . && python3 scripts/round2/score_handcheck.py handcheck_100.csv` -> `results/round2/handcheck_scores.{json,md}` and `handcheck_scores_errors.csv` (every word with an error).
+  Save the sheet as CSV (UTF-8) with the same column names, not as xlsx.
+- Conventions (user, 2026-12-05; also in the header of `scripts/round2/score_handcheck.py`, typing rules in `src/persian_asr/label_errors.py`):
+  1. `corrected` = what the speaker actually says in the audio, not the dictionary form, in L-vow's 29 phones: b d d͡ʒ e f h i j k l m n o pʰ r s t t͡ʃ u v x z æ ɒ ɡ ɣ ʃ ʒ ʔ. Accepted shortcuts: p = pʰ, g = ɡ, tʃ = t͡ʃ, dʒ = d͡ʒ.
+  2. Phones separated by spaces, words by ` | `, exactly one segment per transcript word; otherwise the utterance is listed as unscorable.
+  3. Ezafe: append `e` to the word that carries it (after a vowel `j e`), inside that word's segment. Counted as its own type.
+  4. Unsure about a word: start its segment with `?`; it is excluded from all rates and counted.
+  5. If the labels are already right, copy `lvow` into `corrected`. An **empty** cell means "not checked", not "correct".
+  6. Label error rate = errors / corrected phones x 100 per lexicon, by type (missing æ/e/o, j vs i, o vs u/v, ezafe, other).
+- Tested 2026-12-08 on a synthetic copy (corrected = lvow, one added ezafe, one `?` word, two empty rows): L-vow 1 error (the ezafe), 1 word excluded, 2 rows not checked, as planted. These are test values, not results.

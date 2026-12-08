@@ -19,4 +19,7 @@ rclone copy . $DST --include "/REPORT.md" --include "/REPORT.pdf" --tpslimit 4 -
 rclone check . $DST --one-way --include "/REPORT.md" --include "/REPORT.pdf"
 rclone copy docs $DST/docs --include "plan_jsa_persian.md" -q
 rclone check docs $DST/docs --one-way --include "plan_jsa_persian.md"
+# download folder for the user
+for f in docs/plan_jsa_persian.md REPORT.pdf; do rclone copy "$f" gdrive:persian_asr/for_mohammad --tpslimit 4 -q; done
+rclone check . gdrive:persian_asr/for_mohammad --one-way --include "/REPORT.pdf"
 echo "FINALIZE OK"

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Uploads the seed runs to Drive, separately from training. One process, one rclone at a time (two rclones on one folder can create
-# duplicate files on Drive). rclone COPY only. Finished runs first (size + MD5 check, then UPLOAD_VERIFIED); otherwise the
-# checkpoints of the run in training, about every 15 min. Scoring outputs are uploaded by upload_scoring.sh, so decode/ is
+# duplicate files on Drive). rclone COPY only. Finished runs only (size + MD5 check, then UPLOAD_VERIFIED); the run in training
+# is copied every 15 min by ckpt_sync.sh (same per-run lock). Scoring outputs are uploaded by upload_scoring.sh, so decode/ is
 # limited to ark.tar here (scoring writes into decode/ at the same time).
 #   tmux new -d -s uploadq 'bash scripts/lease/upload_queue.sh > ~/joblogs/upload_queue.out 2>&1'
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
@@ -25,23 +25,19 @@ upload() {
   python3 "$REPO/scripts/colab/verify_upload.py" "$M/$r.manifest" >> "$LOG" 2>&1
 }
 
-last=0
 while true; do
   running=0; pgrep -f "seed_queue\.sh" >/dev/null && running=1      # read before the scan: a run finished after it is seen next pass
   bash "$REPO/scripts/lease/prune_local.sh" >> "$LOG" 2>&1
-  todo=0; training=""
+  todo=0
   for e in "$DATA"/exp/fa_*_s[12]; do
     r=$(basename "$e")
     [ -f "$e/UPLOAD_VERIFIED" ] && continue
     if [ -f "$e/TRAINED" ]; then
       todo=1; say "$r: uploading"
-      if upload "$r"; then touch "$e/UPLOAD_VERIFIED"; say "$r: upload verified"; else say "$r: UPLOAD NOT VERIFIED, will retry"; fi
-    elif [ -d "$e/check" ]; then training=$r; fi
+      if (flock 9; upload "$r") 9> "$HOME/joblogs/lock_$r"; then touch "$e/UPLOAD_VERIFIED"; say "$r: upload verified"; else say "$r: UPLOAD NOT VERIFIED, will retry"; fi
+    fi
   done
   [ $todo = 0 ] && [ $running = 0 ] && break
-  if [ -n "$training" ] && [ $running = 1 ] && [ $(($(date +%s) - last)) -ge 900 ]; then
-    rclone copy "$DATA/exp/$training/check" "$REMOTE/exp/$training/check" --exclude checkpoint.pt --min-age 60s --transfers 4 "${RC[@]}" --retries 2; last=$(date +%s)
-  fi
   sleep 60
 done
 say "ALL UPLOADS DONE"

@@ -23,7 +23,7 @@ From scratch (P0, no Whistle) at 10 h: L-G2P 70.94, L-vow 67.02; L-G2P at 77.7 h
 | S2 − P1 L-vow | +20.52 (+20.05 to +20.98) | +3.94 (+3.61 to +4.28) | -0.41 (-0.71 to -0.09) |
 | P1 L-G2P − P1 L-vow | +5.40 (+5.04 to +5.76) | +3.05 (+2.76 to +3.33) | +2.45 (+2.18 to +2.75) |
 
-**Seed variation** (test LM WER, mean ± sample std over seeds; seed 0 trained on Colab, seeds 1–2 on an RTX 6000, same configs):
+**Seed variation** (test LM WER, mean ± sample std over seeds; seed 0 trained on Colab (S2 at 77.7 h: RTX 6000), seeds 1–2 on an RTX 6000, same configs):
 
 | system | size | seeds | mean ± std | seed 0 / 1 / 2 |
 |---|---|---|---|---|
@@ -32,8 +32,11 @@ From scratch (P0, no Whistle) at 10 h: L-G2P 70.94, L-vow 67.02; L-G2P at 77.7 h
 | P1 L-G2P | 10h | 3 | 38.83 ± 0.11 | 38.76 / 38.77 / 38.96 |
 | S2 rerun (BPE500, Whistle init) | 1h | 3 | 62.37 ± 1.37 | 62.30 / 63.77 / 61.04 |
 | P1 L-vow | 1h | 3 | 41.80 ± 0.03 | 41.78 / 41.83 / 41.79 |
+| P1 L-G2P | 1h | 1 | 47.18 | 47.18 / – / – |
+| S2 (BPE500, Whistle init) | 77.7h | 1 | 32.18 | 32.18 / – / – |
+| P1 L-vow | 77.7h | 1 | 32.59 | 32.59 / – / – |
 
-WER difference per seed: S2 worse than P1 L-vow at 10h: +3.94 / +3.44 / +3.76 (holds for every one of the 3 seeds); S2 worse than P1 L-vow at 1h: +20.52 / +21.94 / +19.25 (holds for every one of the 3 seeds); P1 L-G2P worse than P1 L-vow at 10h: +3.05 / +3.01 / +3.49 (holds for every one of the 3 seeds). All other cells, including 77.7 h, are one run (seed 0); the CIs cover test-set sampling only, not training variance.
+WER difference per seed: S2 worse than P1 L-vow at 10h: +3.94 / +3.44 / +3.76 (holds for every one of the 3 seeds); S2 worse than P1 L-vow at 1h: +20.52 / +21.94 / +19.25 (holds for every one of the 3 seeds); P1 L-G2P worse than P1 L-vow at 10h: +3.05 / +3.01 / +3.49 (holds for every one of the 3 seeds). Still one run (seed 0) in this table: P1 L-G2P at 1h, S2 (BPE500, Whistle init) at 77.7h, P1 L-vow at 77.7h. Cells not in this table are one run (seed 0); the CIs cover test-set sampling only, not training variance.
 
 **L-vow** (vowelized lexicon, 29 phones; L-G2P has 23):
 

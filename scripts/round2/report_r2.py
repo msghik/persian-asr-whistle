@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 R = ROOT / "results/round2"
 DATA = Path(os.environ.get("PERSIAN_ASR_DATA", Path.home() / "persian_asr_data"))
 SIZES = [("1h", "1 h"), ("10h", "10 h"), ("full", "77.7 h")]
+SZ = {"1h": "1h", "10h": "10h", "full": "77.7h"}
 RUN = {"S2": {"1h": "fa_S2r_1h_bpe500_id_s0", "10h": "fa_S2r_10h_bpe500_id_s0", "full": "fa_S2_full_bpe500_s0"},
        "P1-lg2p": {s: f"fa_P1-lg2p_{s}_s0" for s, _ in SIZES}, "P1-lvow": {s: f"fa_P1-lvow_{s}_s0" for s, _ in SIZES}}
 NAME = {"S2": "S2 (Whistle init, BPE-500)", "P1-lg2p": "P1 L-G2P (phones)", "P1-lvow": "P1 L-vow (phones)"}
@@ -84,22 +85,24 @@ def build(date: str) -> str:
     seed_f = R / "seed_summary.json"
     if seed_f.exists() and any(c["n"] > 1 for c in json.loads(seed_f.read_text())["cells"].values()):
         ss = json.loads(seed_f.read_text())
-        L += ["**Seed variation** (test LM WER, mean ± sample std over seeds; seed 0 trained on Colab, seeds 1–2 on an RTX 6000, same configs):", "",
+        L += ["**Seed variation** (test LM WER, mean ± sample std over seeds; seed 0 trained on Colab (S2 at 77.7 h: RTX 6000), seeds 1–2 on an RTX 6000, same configs):", "",
               "| system | size | seeds | mean ± std | seed 0 / 1 / 2 |", "|---|---|---|---|---|"]
         for c in ss["cells"].values():
             if c["n"]:
                 m = c["test_wer"]
-                L.append(f"| {c['label']} | {c['size']} | {c['n']} | {f2(m['mean'])}" + (f" ± {f2(m['std'])}" if m["std"] is not None else "") + " | "
+                L.append(f"| {c['label']} | {SZ[c['size']]} | {c['n']} | {f2(m['mean'])}" + (f" ± {f2(m['std'])}" if m["std"] is not None else "") + " | "
                          + " / ".join(f2(c["per_seed"][s]["test_wer"]) if s in c["per_seed"] else "–" for s in ("0", "1", "2")) + " |")
         L.append("")
+        single = [f"{c['label']} at {SZ[c['size']]}" for c in ss["cells"].values() if c["n"] == 1]
         parts = []
         for o in ss["orderings"]:
             if len(o["seeds"]) < 2:
                 continue
-            parts.append(f"{o['name'].split(' (')[0]} at {o['size']}: " + " / ".join(f"{o['diff_A_minus_B'][str(s)]:+.2f}" for s in o["seeds"])
+            parts.append(f"{o['name'].split(' (')[0]} at {SZ[o['size']]}: " + " / ".join(f"{o['diff_A_minus_B'][str(s)]:+.2f}" for s in o["seeds"])
                          + f" ({'holds for every one of' if o['holds_every_seed'] else 'does NOT hold for every one of'} the {len(o['seeds'])} seeds)")
         L.append("WER difference per seed: " + "; ".join(parts) + ". "
-                 "All other cells, including 77.7 h, are one run (seed 0); the CIs cover test-set sampling only, not training variance.")
+                 + (f"Still one run (seed 0) in this table: {', '.join(single)}. " if single else "") +
+                 "Cells not in this table are one run (seed 0); the CIs cover test-set sampling only, not training variance.")
         L.append("")
     else:
         L += ["**Caveat:** every number above is one training run per system (seed 0); the CIs cover test-set sampling only, not training variance. "

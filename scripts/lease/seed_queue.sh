@@ -23,6 +23,11 @@ RUNS=(
  "fa_P1-lvow_1h_s1|--system P1 --lang fa --size 1h --lexicon lvow --seed 1"
  "fa_S2r_1h_bpe500_id_s2|--system S2r --lang fa --size 1h --seed 2"
  "fa_P1-lvow_1h_s2|--system P1 --lang fa --size 1h --lexicon lvow --seed 2"
+ # second batch (user, 2026-12-08)
+ "fa_P1-lg2p_1h_s1|--system P1 --lang fa --size 1h --lexicon lg2p --seed 1"
+ "fa_P1-lg2p_1h_s2|--system P1 --lang fa --size 1h --lexicon lg2p --seed 2"
+ "fa_S2_full_bpe500_s1|--system S2 --lang fa --size full --seed 1"
+ "fa_P1-lvow_full_s1|--system P1 --lang fa --size full --lexicon lvow --seed 1"
 )
 
 for spec in "${RUNS[@]}"; do
