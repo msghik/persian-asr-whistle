@@ -17,7 +17,6 @@ while true; do
     [ $idle -ge 10 ] && { echo "EVENT: GPU idle for 10 min while runs remain"; break; }
     tmux has-session -t seedq 2>/dev/null || { echo "EVENT: seedq is gone"; break; }
   fi
-  [ "$trained" -ge 1 ] || tmux has-session -t ckptsync 2>/dev/null || { echo "EVENT: ckptsync is gone"; break; }
   [ "$up" -ge 1 ] || tmux has-session -t uploadq 2>/dev/null || { echo "EVENT: uploadq is gone"; break; }
   [ "$scored" -ge "$LANES" ] || tmux ls 2>/dev/null | grep -q "^scoreq" || { echo "EVENT: scoring lanes are gone"; break; }
 done

@@ -702,3 +702,8 @@ The resume path on Colab was used before for seed-0 runs; resuming one of these 
 - Moved to the Drive **trash** (recoverable for 30 days): `exp/fa_P1-lg2p_10h_s1/check/checkpoint.{026e1975s,030e2291s,042e3239s,046e3555s}.pt`, 4 x 1,080,310,781 B = 4.32 GB. List with MD5s: `~/joblogs/drive_cleanup_20261208/plan.tsv` (also on Drive, `logs/lease/`). The 20 files of the run's manifest were MD5-checked again afterwards: all match. Trashed files count against the quota until the trash is emptied.
 - `exp/bench_fa_P1-lg2p_10h_s0` (2.2 GB, speed benchmark) was not touched. The 15-min sync leaves surplus checkpoints of the second-batch runs on Drive again.
 - `for_mohammad/` on Drive holds `plan_jsa_persian.md` and `REPORT.pdf`; `finalize.sh` refreshes both.
+
+### Drive sync paused (user, 2026-12-08 ~11:50 UTC)
+- The 15-min checkpoint copy (`ckptsync`) and the log copy (`logsync`) are stopped; a restart does not start the checkpoint copy unless `CKPTSYNC=1` is set. Until `fa_S2_full_bpe500_s1` finishes, Drive holds an older checkpoint of it (step 15,860 or later).
+- `uploadq` still uploads and MD5-checks each run once, after its training has finished. At the end also copy the logs: `rclone copy ~/joblogs gdrive:persian_asr/logs/lease`.
+- If a run is still unfinished near the lease end, run `bash scripts/lease/ckpt_sync.sh --once` before 2026-12-10 00:46 UTC (allow 1-2 h: Drive is slow), then use the Colab resume commands above.

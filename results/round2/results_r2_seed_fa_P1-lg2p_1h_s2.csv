@@ -1,0 +1,7 @@
+run_id,system,lexicon,units,hours,set,decoding,lm,lm_weight,wer,wer_zwnj_sp,cer,cer_segfree,per,sub,del,ins,n_ref_words,n_utts,best_step,final_step,stop_reason,train_wall_h,gpu,date
+fa_P1-lg2p_1h_s2,P1,lg2p,phones(23),1h,dev,greedy,,,,,,,13.19,,,,,10755,360,2232,early stop (CAT TERMINATED),0.89,Quadro RTX 6000,2026-12-08
+fa_P1-lg2p_1h_s2,P1,lg2p,phones(23),1h,test,greedy,,,,,,,16.18,,,,,10755,360,2232,early stop (CAT TERMINATED),0.89,Quadro RTX 6000,2026-12-08
+fa_P1-lg2p_1h_s2,P1,lg2p,phones(23),1h,dev,nolm (flat0 graph = LM weight 0),none,0,185.43,174.67,22.67,21.68,,50266,94,65358,62405,10755,360,2232,early stop (CAT TERMINATED),0.89,Quadro RTX 6000,2026-12-08
+fa_P1-lg2p_1h_s2,P1,lg2p,phones(23),1h,test,nolm (flat0 graph = LM weight 0),none,0,182.73,174.51,24.99,24.17,,60293,326,73879,73606,10755,360,2232,early stop (CAT TERMINATED),0.89,Quadro RTX 6000,2026-12-08
+fa_P1-lg2p_1h_s2,P1,lg2p,phones(23),1h,dev,lm,fa_clean,1.1,36.8,33.11,12.47,11.61,,16026,4832,2110,62405,10755,360,2232,early stop (CAT TERMINATED),0.89,Quadro RTX 6000,2026-12-08
+fa_P1-lg2p_1h_s2,P1,lg2p,phones(23),1h,test,lm,fa_clean,1.1,47.09,43.79,17.56,16.61,,24320,8011,2331,73606,10755,360,2232,early stop (CAT TERMINATED),0.89,Quadro RTX 6000,2026-12-08
