@@ -190,25 +190,45 @@
      "per": null,
      "best_step": "2208",
      "final_step": "2256"
+    },
+    "1": {
+     "run": "fa_S2r_1h_bpe500_id_s1",
+     "test_wer": 63.77,
+     "dev_wer": 55.31,
+     "lm_weight": 0.6,
+     "cer_segfree": 36.34,
+     "per": null,
+     "best_step": "1992",
+     "final_step": "2232"
+    },
+    "2": {
+     "run": "fa_S2r_1h_bpe500_id_s2",
+     "test_wer": 61.04,
+     "dev_wer": 53.13,
+     "lm_weight": 0.6,
+     "cer_segfree": 34.21,
+     "per": null,
+     "best_step": "2248",
+     "final_step": "2296"
     }
    },
-   "n": 1,
+   "n": 3,
    "test_wer": {
-    "mean": 62.3,
-    "std": null,
-    "min": 62.3,
-    "max": 62.3
+    "mean": 62.37,
+    "std": 1.37,
+    "min": 61.04,
+    "max": 63.77
    },
    "dev_wer": {
-    "mean": 54.56,
-    "std": null,
-    "min": 54.56,
-    "max": 54.56
+    "mean": 54.33,
+    "std": 1.11,
+    "min": 53.13,
+    "max": 55.31
    },
    "cer_segfree": {
-    "mean": 37.04,
-    "std": null,
-    "min": 37.04,
+    "mean": 35.86,
+    "std": 1.47,
+    "min": 34.21,
     "max": 37.04
    }
   },
@@ -225,32 +245,52 @@
      "per": 18.65,
      "best_step": "304",
      "final_step": "2232"
+    },
+    "1": {
+     "run": "fa_P1-lvow_1h_s1",
+     "test_wer": 41.83,
+     "dev_wer": 32.95,
+     "lm_weight": 1.0,
+     "cer_segfree": 14.59,
+     "per": 18.68,
+     "best_step": "328",
+     "final_step": "2232"
+    },
+    "2": {
+     "run": "fa_P1-lvow_1h_s2",
+     "test_wer": 41.79,
+     "dev_wer": 32.88,
+     "lm_weight": 1.1,
+     "cer_segfree": 15.13,
+     "per": 18.68,
+     "best_step": "280",
+     "final_step": "2232"
     }
    },
-   "n": 1,
+   "n": 3,
    "test_wer": {
-    "mean": 41.78,
-    "std": null,
+    "mean": 41.8,
+    "std": 0.03,
     "min": 41.78,
-    "max": 41.78
+    "max": 41.83
    },
    "dev_wer": {
-    "mean": 32.72,
-    "std": null,
+    "mean": 32.85,
+    "std": 0.12,
     "min": 32.72,
-    "max": 32.72
+    "max": 32.95
    },
    "cer_segfree": {
-    "mean": 15.06,
-    "std": null,
-    "min": 15.06,
-    "max": 15.06
+    "mean": 14.93,
+    "std": 0.29,
+    "min": 14.59,
+    "max": 15.13
    },
    "per": {
-    "mean": 18.65,
-    "std": null,
+    "mean": 18.67,
+    "std": 0.02,
     "min": 18.65,
-    "max": 18.65
+    "max": 18.68
    }
   }
  },
@@ -280,14 +320,18 @@
    "A": "S2",
    "B": "P1-lvow",
    "seeds": [
-    0
+    0,
+    1,
+    2
    ],
    "diff_A_minus_B": {
-    "0": 20.52
+    "0": 20.52,
+    "1": 21.94,
+    "2": 19.25
    },
    "holds_every_seed": true,
-   "all_three_seeds": false,
-   "worst_B_vs_best_A": 20.52
+   "all_three_seeds": true,
+   "worst_B_vs_best_A": 19.21
   },
   {
    "name": "P1 L-G2P worse than P1 L-vow (L-G2P - L-vow > 0)",

@@ -1,0 +1,7 @@
+run_id,system,lexicon,units,hours,set,decoding,lm,lm_weight,wer,wer_zwnj_sp,cer,cer_segfree,per,sub,del,ins,n_ref_words,n_utts,best_step,final_step,stop_reason,train_wall_h,gpu,date
+fa_S2r_1h_bpe500_id_s2,S2r,,BPE500,1h,dev,greedy,,,72.16,70.14,30.76,30.01,,34234,6307,4488,62405,10755,2248,2296,early stop (CAT TERMINATED),1.04,Quadro RTX 6000,2026-12-07
+fa_S2r_1h_bpe500_id_s2,S2r,,BPE500,1h,test,greedy,,,77.15,75.62,33.71,32.89,,43862,7924,5003,73606,10755,2248,2296,early stop (CAT TERMINATED),1.04,Quadro RTX 6000,2026-12-07
+fa_S2r_1h_bpe500_id_s2,S2r,,BPE500,1h,dev,nolm (flat0 graph = LM weight 0),none,0,66.8,63.23,28.16,27.44,,29360,3021,9305,62405,10755,2248,2296,early stop (CAT TERMINATED),1.04,Quadro RTX 6000,2026-12-07
+fa_S2r_1h_bpe500_id_s2,S2r,,BPE500,1h,test,nolm (flat0 graph = LM weight 0),none,0,73.25,70.26,31.44,30.7,,39356,3729,10832,73606,10755,2248,2296,early stop (CAT TERMINATED),1.04,Quadro RTX 6000,2026-12-07
+fa_S2r_1h_bpe500_id_s2,S2r,,BPE500,1h,dev,lm,fa_clean,0.6,53.13,51.09,30.09,29.44,,22601,8753,1801,62405,10755,2248,2296,early stop (CAT TERMINATED),1.04,Quadro RTX 6000,2026-12-07
+fa_S2r_1h_bpe500_id_s2,S2r,,BPE500,1h,test,lm,fa_clean,0.6,61.04,59.16,34.87,34.21,,30606,12315,2009,73606,10755,2248,2296,early stop (CAT TERMINATED),1.04,Quadro RTX 6000,2026-12-07

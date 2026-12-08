@@ -652,3 +652,8 @@ Greedy PER dev 12.94 / test 17.45 = the values the Colab session logged. Results
 - Recovery: the two failed runs were deleted locally and restarted from scratch (no resume from the truncated checkpoint); the aborted decode was deleted and restarted; the log-probs of `fa_P1-lvow_1h_s1` were recomputed (its checkpoints pass the zip CRC test). Nothing was deleted on Drive.
 - New: `prune_local.sh` (after a run is scored and MD5-verified on Drive, its local log-probs and lattices go; Drive keeps `ark.tar`), training waits for 20 GB free, the watcher alerts below 8 GB, packing errors now fail the run. Scoring has 3 lanes.
 - Restart everything: `bash scripts/lease/start_queues.sh`, then `LANES=3 bash scripts/lease/watch_health.sh`.
+
+### C. DONE (2026-12-08 01:00 UTC): all 10 seed runs trained (early stop), scored and MD5-verified on Drive
+- Tables: `results/round2/seed_summary.md`, per-run rows in `results/round2/results_r2.csv` (132 rows, 22 runs), report: `REPORT.md` / `REPORT.pdf` (82 table checks, 0 mismatches; pytest 59 passed).
+- Every ordering asked for holds for all 3 seeds: S2 worse than P1 L-vow at 1 h and 10 h, P1 L-G2P worse than P1 L-vow at 10 h. Not repeated with seeds: L-G2P at 1 h and everything at 77.7 h.
+- Open: D (hand-check scoring) waits for the filled `handcheck_100.csv`; E (`docs/plan_jsa_persian.md`) waits for approval, no JSA training was started.
