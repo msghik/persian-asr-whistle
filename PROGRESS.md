@@ -713,3 +713,9 @@ The resume path on Colab was used before for seed-0 runs; resuming one of these 
 - Test LM WER: P1 L-G2P 1h 47.34 ± 0.35 (3 seeds); 77.7 h, 2 seeds: S2 32.25 ± 0.11 (32.18 / 32.33), P1 L-vow 32.58 ± 0.01 (32.59 / 32.57). S2 − P1 L-vow at 77.7 h: −0.41 / −0.24, same sign for both seeds, but small and only two seeds.
 - `results_r2.csv`: 156 rows, 26 runs; `REPORT.md`/`REPORT.pdf`: 91 table checks, 0 mismatches; pytest 59 passed. Copies on Drive: `results/`, `for_mohammad/`.
 - Open: D (filled `handcheck_100.csv`), E (decision on `docs/plan_jsa_persian.md`). The machine is idle; the lease ends 2026-12-10 00:46 UTC.
+
+### E. JSA plan revised (user correction, 2026-12-09)
+- The gold bootstrap set comes from the **training pool** only, never from `handcheck_100.csv` (test utterances; using them would leak test data). `handcheck_100` is only for measuring lexicon label error (step D).
+- `docs/plan_jsa_persian.md` sections 2.1-2.2: about 100 training utterances, selected (R) at random with a fixed seed or (F) with the recipe's `select_seq_via_phn_freq.py` on the L-vow phone strings of `train_full` (short vowels first; this is how the paper chose its set); labelled by listening with the hand-check conventions. Arm 1 = the paper's lexicon-free method (S2P on the gold set -> pseudo-labels -> G2P/P2G -> JSA), compared against P1 L-G2P and P1 L-vow at 77.7 h; arms 2-3 = JSA with lexicon weak labels.
+- Found while revising: hand labels with short vowels break the CTC length rule of a character-input G2P for about 64% of utterances (as L-vow does), and the code silently masks them, so arm 1 also needs the input repetition (k = 2). 100 utterances are about 6 minutes here (paper: about 10).
+- No JSA training (user). Neither gold list has been drawn yet; the paper's copy is on Drive `for_mohammad/plan_jsa_persian.md`.
