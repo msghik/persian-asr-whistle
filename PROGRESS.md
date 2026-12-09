@@ -719,3 +719,29 @@ The resume path on Colab was used before for seed-0 runs; resuming one of these 
 - `docs/plan_jsa_persian.md` sections 2.1-2.2: about 100 training utterances, selected (R) at random with a fixed seed or (F) with the recipe's `select_seq_via_phn_freq.py` on the L-vow phone strings of `train_full` (short vowels first; this is how the paper chose its set); labelled by listening with the hand-check conventions. Arm 1 = the paper's lexicon-free method (S2P on the gold set -> pseudo-labels -> G2P/P2G -> JSA), compared against P1 L-G2P and P1 L-vow at 77.7 h; arms 2-3 = JSA with lexicon weak labels.
 - Found while revising: hand labels with short vowels break the CTC length rule of a character-input G2P for about 64% of utterances (as L-vow does), and the code silently masks them, so arm 1 also needs the input repetition (k = 2). 100 utterances are about 6 minutes here (paper: about 10).
 - No JSA training (user). Neither gold list has been drawn yet; the paper's copy is on Drive `for_mohammad/plan_jsa_persian.md`.
+
+### Drive cleanup 2 (user-approved, 2026-12-09 06:10 UTC)
+- Same rules and script (`scripts/lease/drive_cleanup_plan.py`; list with sizes and MD5s: `~/joblogs/drive_cleanup_20261209/plan.tsv`, also on Drive `logs/lease/`). Moved to the Drive **trash** (recoverable for 30 days): 14 files, **15,162,381,502 B (15.16 GB)**:
+  `fa_S2_full_bpe500_s1/check/checkpoint.{006e3050s,007e3660s,008e4270s,017e9760s,018e10370s,019e10980s,020e11590s,021e12200s,022e12810s,025e14640s,026e15250s,027e15860s,029e17080s}.pt` and `fa_P1-lg2p_1h_s2/check/checkpoint.198e1384s.pt`.
+- Kept: best-3 + latest (S2 full: `041e24400s`, `044e26230s`, `065e39040s`; L-G2P 1h s2: `052e360s`, `063e440s`, `066e456s`, `319e2232s`), `best-3.pt`, `checkpoint.pt`, `checkpoint.list`. Both runs' manifests re-checked on Drive afterwards: 19/19 and 20/20 files match size and MD5.
+- Drive trash 116.7 -> 130.8 GiB; "used" does not drop until the trash is emptied.
+
+## END OF LEASE (2026-12-09; the machine's disk is wiped 2026-12-10 00:46 UTC). Read this first.
+
+**Finished** (all on Drive, MD5-verified; code on GitHub branch `lease-seeds`):
+- Round-2 systems scored (`results/round2/results_r2.csv`, 156 rows, 26 runs); bootstrap CIs; `REPORT.md` / `REPORT.pdf` (final, 2026-12-08 results, one page; 91 table checks, 0 mismatches; pytest 59 passed). Drive: `results/`, `results/round2/`, `for_mohammad/` (`REPORT.pdf`, `plan_jsa_persian.md`).
+- Seed variation: 1 h and 10 h: S2, P1 L-vow, P1 L-G2P with 3 seeds each; 77.7 h: S2 and P1 L-vow with 2 seeds (**final: no seed 2**, user 2026-12-09; wording "S2 slightly better, 2 seeds"). Table: `results/round2/seed_summary.md`.
+- Checkpoints (best-3 + latest + `best-3.pt`), log-probs (`decode/<set>/ark.tar`), scoring outputs (`scoring_r2_*.tar`, `decode/scores_r2.json`) of every run: Drive `exp/<run>/`. Job logs: Drive `logs/lease/`.
+- Drive cleanups 1 and 2 (trash only).
+
+**Pending (needs the user; no GPU needed):**
+- D. Hand-check: the user fills `corrected` in `handcheck_100.csv`, then `python3 scripts/round2/score_handcheck.py handcheck_100.csv` on any machine (section D above). Result goes into the report afterwards (`report_r2.py` has no hand-check section yet).
+- E. JSA: plan revised (gold set from the training pool only); under review with Prof. Ou. **No JSA training** until approved. Next concrete step after approval: draw gold lists (R) and/or (F) from `train_full` (CPU, minutes) and make the labelling sheet.
+- Not done and not planned: seed 2 at 77.7 h; more seeds for L-G2P 77.7 h and P0.
+
+**Nothing is running.** No run is half-trained, so nothing needs to be resumed on Colab. The "RESUME ON COLAB" section above stays valid as a recipe for new GPU runs (branch `lease-seeds`).
+
+**How to continue on a new machine:**
+1. `git clone` the repo, `git checkout lease-seeds`.
+2. Light work (report, hand-check, merge): Python 3.10+ is enough for `score_handcheck.py`; for the report tool chain see `scripts/lease/setup_py.sh` (venv) and `scripts/lease/pdf_deps.sh` (PDF). Rebuild everything: `bash scripts/lease/finalize.sh` (needs `~/persian_asr_data/exp/*/decode/scores_r2.json`, restorable with `rclone copy gdrive:persian_asr/exp ~/persian_asr_data/exp --include "*/decode/scores_r2*.json"`).
+3. GPU work: a Colab runtime through `scripts/colab/gpu_run.sh` (as in "RESUME ON COLAB"), or a server: `scripts/lease/setup_py.sh`, `build_kaldi_min.sh`, `scripts/lease/restore.sh` (Drive -> local with MD5 check; then `fix_scp.sh` for the feature paths), as in section A.
