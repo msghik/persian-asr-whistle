@@ -2,7 +2,7 @@
 
 Mohammad Sadegh Gholizadeh · 2026-12-08
 
-**Summary.** With the vowelized lexicon L-vow, the phoneme model P1 (Whistle-small + phone CTC, WFST + word 4-gram) has lower test WER than the subword model S2 at 1 h (41.78 vs 62.30) and 10 h (35.71 vs 39.65); at 77.7 h S2 is 0.41 better (32.18 vs 32.59; paired 95% CI -0.71 to -0.09). P1 with L-vow is better than with L-G2P at every size (+5.40 / +3.05 / +2.45 WER for L-G2P − L-vow at 1 h / 10 h / 77.7 h), so the short vowels that L-G2P omits matter. WER on the strict split is high in absolute terms (see below).
+**Summary.** With the vowelized lexicon L-vow, the phoneme model P1 (Whistle-small + phone CTC, WFST + word 4-gram) has lower test WER than the subword model S2 at 1 h (41.78 vs 62.30) and 10 h (35.71 vs 39.65); at 77.7 h S2 is slightly better, 2 seeds (mean 32.25 vs 32.58; seed 0: 32.18 vs 32.59, paired 95% CI -0.71 to -0.09). P1 with L-vow is better than with L-G2P at every size (+5.40 / +3.05 / +2.45 WER for L-G2P − L-vow at 1 h / 10 h / 77.7 h), so the short vowels that L-G2P omits matter. WER on the strict split is high in absolute terms (see below).
 
 **Setup.** CV 27.0 fa, official dev/test; training pool without any dev/test sentence, text or speaker (1 h: 1,005 utts / 135 speakers; 10 h: 10,080 / 214; 77.7 h: 78,005 / 261; test 10,755 utts, 2,850 speakers). S2, P1: Whistle-small encoder, new output layer (P1: phone units; units missing from Whistle's inventory, added: pʰ); same schedule per size. Decoding: CAT WFST, word 4-gram on the training text, 21,000-word vocabulary for every system, LM weight tuned on dev (grid 0.1–1.5) and applied to test.
 

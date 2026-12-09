@@ -61,10 +61,15 @@ def build(date: str) -> str:
     dfull = pair[(RUN["S2"]["full"], RUN["P1-lvow"]["full"])]
     lg = {s: pair[(RUN["P1-lg2p"][s], RUN["P1-lvow"][s])] for s, _ in SIZES}
     # the wording of the summary below assumes these directions; refuse to write a report that contradicts its own sources
+    sf = json.loads((R / "seed_summary.json").read_text())["cells"]
+    of = [o for o in json.loads((R / "seed_summary.json").read_text())["orderings"] if o["size"] == "full"]
+    # "slightly better, 2 seeds" (user 2026-12-09): only while both 77.7 h cells have exactly 2 seeds and S2 is better for each
+    assert sf["S2-full_full"]["n"] == 2 and sf["P1-lvow_full"]["n"] == 2 and of and of[0]["holds_every_seed"], "77.7 h wording no longer matches"
     assert d10["diff"] > 0 and d1["diff"] > 0 and dfull["diff"] < 0 and all(p["diff"] > 0 for p in lg.values()), "summary wording no longer matches the results"
     L += [f"**Summary.** With the vowelized lexicon L-vow, the phoneme model P1 (Whistle-small + phone CTC, WFST + word 4-gram) has lower test WER than the "
           f"subword model S2 at 1 h ({f2(wer('P1-lvow','1h'))} vs {f2(wer('S2','1h'))}) and 10 h ({f2(wer('P1-lvow','10h'))} vs {f2(wer('S2','10h'))}); at 77.7 h S2 is "
-          f"{abs(dfull['diff']):.2f} better ({f2(wer('S2','full'))} vs {f2(wer('P1-lvow','full'))}; paired 95% CI {dfull['ci95'][0]:+.2f} to {dfull['ci95'][1]:+.2f}). "
+          f"slightly better, 2 seeds (mean {f2(sf['S2-full_full']['test_wer']['mean'])} vs {f2(sf['P1-lvow_full']['test_wer']['mean'])}; seed 0: "
+          f"{f2(wer('S2','full'))} vs {f2(wer('P1-lvow','full'))}, paired 95% CI {dfull['ci95'][0]:+.2f} to {dfull['ci95'][1]:+.2f}). "
           f"P1 with L-vow is better than with L-G2P at every size ({lg['1h']['diff']:+.2f} / {lg['10h']['diff']:+.2f} / {lg['full']['diff']:+.2f} WER for L-G2P − L-vow at 1 h / 10 h / 77.7 h), "
           f"so the short vowels that L-G2P omits matter. WER on the strict split is high in absolute terms (see below).", "",
           f"**Setup.** CV 27.0 fa, official dev/test; training pool without any dev/test sentence, text or speaker (1 h: {n0(card['train_1h']['utts'])} utts / {card['train_1h']['speakers']} speakers; "

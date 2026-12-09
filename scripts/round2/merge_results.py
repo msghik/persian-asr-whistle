@@ -36,9 +36,11 @@ def main() -> None:
     for f in a.csvs:
         with f.open(encoding="utf-8") as fh:
             rd = csv.DictReader(fh)
-            fields = list(rd.fieldnames) + [x for x in fields if x not in rd.fieldnames]  # newest header first
+            # newest header first; "source" is written once, at the end (the merged file is itself an input: re-adding it
+            # created one more "source" column per merge until 2026-12-09)
+            fields = [x for x in rd.fieldnames if x != "source"] + [x for x in fields if x not in rd.fieldnames]
             for r in rd:
-                merged[(r["run_id"], r["set"], kind(r["decoding"]))] = r | {"source": f.name}
+                merged[(r["run_id"], r["set"], kind(r["decoding"]))] = r | {"source": r.get("source") or f.name}
     runs = sorted({k[0] for k in merged})
     for run in runs:
         for s in ("dev", "test"):
